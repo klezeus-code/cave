@@ -1,0 +1,2819 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0c0d10" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Ma Cave" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230c0d10'/%3E%3Crect x='8' y='8' width='112' height='112' rx='22' fill='%237f1d1d' stroke='%23d4af37' stroke-width='4'/%3E%3Ctext x='64' y='84' text-anchor='middle' font-size='64'%3E%F0%9F%8D%B7%3C/text%3E%3C/svg%3E" />
+  <title>Ma Cave · Essentiel B ECV35-CA1 &amp; Casier Ambiant</title>
+  <style>
+    :root {
+      --bg: #0c0d10;
+      --card: #15171d;
+      --elev: #1e212b;
+      --border: #282c38;
+      --gold: #d4af37;
+      --gold-l: #f3d981;
+      --gold-b: rgba(212, 175, 55, 0.38);
+      --wine: #7f1d1d;
+      --wine-l: #9f1239;
+      --text: #f5efe6;
+      --muted: #9ca3af;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --cellar-bg: #0e0f12;
+      --safe-b: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px; line-height: 1.45; overflow-x: hidden; min-height: 100vh;
+    }
+    .hidden-input { position: fixed; left: -9999px; top: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+    /* Header */
+    .app-header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(12, 13, 16, 0.96); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--gold-b); padding: 9px 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .brand-ico {
+      width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+      background: linear-gradient(145deg, #9f1239, #450a0a); border: 1px solid var(--gold-b);
+      display: flex; align-items: center; justify-content: center; font-size: 17px;
+    }
+    .brand-title { font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-title span { color: var(--gold-l); }
+    .brand-sub { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-size: 10px; color: var(--muted); font-weight: 700; }
+    .badge-mini {
+      background: rgba(127, 29, 29, 0.55); border: 1px solid var(--gold-b);
+      color: var(--gold-l); padding: 1px 6px; border-radius: 999px; font-size: 9.5px;
+    }
+    .header-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+    /* Layout */
+    .app-main { max-width: 580px; margin: 0 auto; padding: 10px 12px calc(88px + var(--safe-b)); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.16s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Common UI */
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 12px; }
+    .card-gold { border-color: var(--gold-b); }
+    .card-danger { border-color: rgba(239, 68, 68, 0.42); background: #181113; }
+    .card-title { font-size: 13px; font-weight: 800; color: var(--gold-l); display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px 0; }
+    .muted { color: var(--muted); }
+    .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
+    .btn {
+      background: var(--elev); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 11px; font-size: 12px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px; text-decoration: none;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-gold { background: linear-gradient(135deg, var(--gold-l), var(--gold)); color: #1a1105; border: none; font-weight: 800; }
+    .btn-wine { background: linear-gradient(135deg, var(--wine-l), var(--wine)); border-color: var(--gold-b); color: #fff; }
+    .btn-ok { background: rgba(22, 163, 74, 0.2); border-color: rgba(34, 197, 94, 0.45); color: #bbf7d0; }
+    .btn-warn { background: rgba(217, 119, 6, 0.22); border-color: rgba(245, 158, 11, 0.5); color: #fde68a; }
+    .btn-danger { background: rgba(185, 28, 28, 0.22); border-color: rgba(239, 68, 68, 0.45); color: #fecaca; }
+    .btn-vivino { background: rgba(160, 26, 56, 0.28); border-color: rgba(225, 29, 72, 0.55); color: #ffe4e6; }
+    .btn-sm { padding: 6px 9px; font-size: 11px; border-radius: 8px; }
+
+    .input, .select, .textarea {
+      width: 100%; background: #101218; color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 10px; font-size: 12.5px; font-family: inherit;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--gold); }
+    .ai-flash { border-color: var(--gold) !important; box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.35) !important; background: #191712 !important; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .form-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .field { margin-bottom: 9px; }
+    .field label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 3px; }
+
+    .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 8px; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      background: var(--elev); color: var(--text); border: 1px solid var(--border);
+      border-radius: 999px; padding: 5px 10px; font-size: 11px; font-weight: 700;
+      white-space: nowrap; cursor: pointer; flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .chip.active { background: rgba(212, 175, 55, 0.22); border-color: var(--gold); color: var(--gold-l); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+    .pill { display: inline-flex; align-items: center; gap: 3px; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; }
+    .pill-ok { background: rgba(34, 197, 94, 0.2); color: #bbf7d0; border: 1px solid rgba(34, 197, 94, 0.45); }
+    .pill-warn { background: rgba(245, 158, 11, 0.22); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.5); }
+    .pill-danger { background: rgba(239, 68, 68, 0.2); color: #fecaca; border: 1px solid rgba(239, 68, 68, 0.45); }
+    .pill-info { background: rgba(56, 189, 248, 0.18); color: #bae6fd; border: 1px solid rgba(56, 189, 248, 0.4); }
+    .pill-amb { background: rgba(217, 169, 108, 0.18); color: #ecd3aa; border: 1px solid rgba(217, 169, 108, 0.45); }
+
+    /* Filters bar */
+    .filter-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 8px; }
+    .filter-bar-mini {
+      background: rgba(212, 175, 55, 0.08); border: 1px solid var(--gold-b);
+      border-radius: 10px; padding: 7px 9px; margin-bottom: 8px;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; font-size: 11.5px;
+    }
+
+    /* AI Banner in Form */
+    .ai-banner {
+      background: linear-gradient(135deg, rgba(159, 18, 57, 0.26), rgba(212, 175, 55, 0.14));
+      border: 1px solid var(--gold-b); border-radius: 12px; padding: 10px; margin-bottom: 10px;
+    }
+
+    /* Price comparison panel */
+    .price-box {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.1), rgba(20, 22, 29, 0.9));
+      border: 1px solid var(--gold-b); border-radius: 12px; padding: 10px; margin-bottom: 10px;
+    }
+    .price-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 6px 0 8px; }
+    .price-cell { background: rgba(12, 13, 16, 0.7); border: 1px solid var(--border); border-radius: 9px; padding: 7px 6px; text-align: center; }
+    .price-cell-lbl { font-size: 9.5px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .price-cell-val { font-size: 15px; font-weight: 900; color: var(--gold-l); margin-top: 2px; }
+
+    /* Switcher (Caves & Maps) */
+    .switcher { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+    .sw-btn {
+      background: var(--card); color: var(--muted); border: 1px solid var(--border);
+      border-radius: 11px; padding: 8px 4px; font-size: 11px; font-weight: 800; cursor: pointer; text-align: center;
+    }
+    .sw-btn.active { background: linear-gradient(135deg, rgba(212, 175, 55, 0.22), rgba(159, 18, 57, 0.32)); border-color: var(--gold); color: var(--gold-l); }
+
+    .shrine {
+      background: #121318; border: 1px solid var(--gold-b); border-radius: 16px;
+      padding: 10px 9px 12px; margin-bottom: 12px; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+    }
+    .plaque {
+      background: #1a1917; border: 1px solid var(--gold-b); color: var(--gold-l);
+      font-size: 10px; font-weight: 800; padding: 4px 9px; border-radius: 6px; text-transform: uppercase;
+    }
+
+    /* Essentiel B ECV35-CA1 */
+    .ecv-chassis { background: var(--cellar-bg); border: 2px solid #262934; border-radius: 12px; overflow: hidden; }
+    .ecv-panel {
+      background: #08090b; border-bottom: 1px solid #23252e; padding: 7px 10px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .ecv-led {
+      font-family: "Courier New", monospace; font-size: 18px; font-weight: 900; color: #38bdf8;
+      text-shadow: 0 0 8px rgba(56, 189, 248, 0.7); background: #050811;
+      border: 1px solid #1e293b; padding: 1px 7px; border-radius: 5px;
+    }
+    .ecv-interior { background: var(--cellar-bg); padding: 10px 8px; }
+    .shelf-block { margin-bottom: 8px; }
+    .shelf-meta { display: flex; justify-content: space-between; font-size: 9.5px; color: var(--muted); margin-bottom: 4px; }
+    .slot-row { display: grid; gap: 5px; justify-items: center; align-items: end; }
+    .slot-row.r5 { grid-template-columns: repeat(5, 1fr); }
+    .slot-row.r4 { grid-template-columns: repeat(4, 1fr); padding: 0 10%; margin-bottom: 2px; }
+    .wood-plank { height: 7px; border-radius: 3px; margin-top: 4px; background: linear-gradient(180deg, #e7cba0, #b8915a); }
+
+    .slot-btn {
+      position: relative; width: 100%; max-width: 60px; background: none; border: none; padding: 2px 0;
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    }
+    .slot-btn.dimmed { opacity: 0.16; }
+    .cap {
+      width: 34px; height: 34px; border-radius: 50%; border: 1.5px dashed rgba(255, 255, 255, 0.22);
+      background: #17181d; display: flex; align-items: center; justify-content: center;
+      font-size: 11px; color: rgba(255, 255, 255, 0.42); font-weight: 800; position: relative;
+    }
+    .cap.filled { border-style: solid; border-width: 2px; font-size: 9.5px; font-weight: 900; }
+    .cap.filled::after { content: ""; position: absolute; inset: 5px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.28); }
+    .cap.champ-ring { box-shadow: inset 0 0 0 2px #d4af37; }
+    .slot-lbl {
+      font-size: 8.5px; font-weight: 800; color: #f3e8d2; background: #1a1b20;
+      border: 1px solid var(--gold-b); border-radius: 4px; padding: 1px 3px;
+      max-width: 56px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    /* Zone 5 couchée */
+    .zone5 { border-top: 1px solid #22242c; padding-top: 8px; margin-top: 4px; }
+    .zone5-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+    .h-slot {
+      width: 100%; height: 32px; border-radius: 7px; border: 1px dashed rgba(255, 255, 255, 0.18);
+      background: #17181d; color: rgba(255, 255, 255, 0.4); font-size: 10px; font-weight: 700;
+      display: flex; align-items: center; padding: 0 6px; gap: 5px; cursor: pointer; text-align: left; overflow: hidden;
+    }
+    .h-slot.filled { border-style: solid; border-color: rgba(255, 255, 255, 0.24); background: #1c1d22; color: var(--text); }
+    .h-slot.dimmed { opacity: 0.16; }
+    .h-neck { width: 10px; height: 18px; border-radius: 3px; flex-shrink: 0; }
+    .h-info { min-width: 0; flex: 1; line-height: 1.15; }
+    .h-app { font-size: 9.5px; font-weight: 800; color: var(--gold-l); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .h-dom { font-size: 8.5px; color: #d4d4d8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Casier Ambiant */
+    .oak-outer {
+      width: 100%; max-width: 360px; aspect-ratio: 1 / 1; margin: 0 auto; padding: 14px; border-radius: 10px;
+      background: repeating-linear-gradient(92deg, rgba(95, 62, 28, 0.1) 0 2px, transparent 2px 9px), linear-gradient(145deg, #c9a072, #b08658);
+      box-shadow: inset 0 2px 2px rgba(255, 245, 225, 0.35), 0 10px 24px rgba(0, 0, 0, 0.55);
+    }
+    .oak-inner { position: relative; width: 100%; height: 100%; background: var(--cellar-bg); border-radius: 4px; overflow: hidden; }
+    .oak-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+    .amb-slot { position: absolute; transform: translate(-50%, -50%); z-index: 3; width: 54px; max-width: 54px; }
+    .amb-tag { position: absolute; z-index: 2; font-size: 8.5px; font-weight: 800; color: rgba(255, 255, 255, 0.28); text-transform: uppercase; pointer-events: none; }
+
+    .empty-box { text-align: center; padding: 18px 12px; border: 1px dashed var(--gold-b); border-radius: 12px; margin-bottom: 12px; background: rgba(255, 255, 255, 0.02); }
+
+    /* Photo frame */
+    .photo-frame {
+      position: relative; width: 100%; aspect-ratio: 3 / 4;
+      background: linear-gradient(160deg, #2b0c16, #12080b); border: 2px solid var(--gold);
+      border-radius: 10px; padding: 4px; overflow: hidden; cursor: pointer;
+    }
+    .photo-frame-in {
+      position: relative; width: 100%; height: 100%; border-radius: 6px; overflow: hidden;
+      background: #140b0e; display: flex; align-items: center; justify-content: center;
+    }
+    .photo-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .photo-cart {
+      position: absolute; bottom: 4px; left: 4px; right: 4px; z-index: 3;
+      background: rgba(20, 11, 14, 0.9); border: 1px solid var(--gold-b); border-radius: 4px;
+      padding: 2px 5px; display: flex; justify-content: space-between; font-size: 9px; font-weight: 800; color: var(--gold-l);
+    }
+
+    /* Stock item */
+    .stock-item {
+      display: grid; grid-template-columns: 74px 1fr; gap: 10px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 9px; margin-bottom: 9px;
+    }
+    .stock-prices {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      font-size: 11px; margin: 5px 0 4px; padding: 4px 7px;
+      background: rgba(12, 13, 16, 0.65); border: 1px solid var(--border); border-radius: 7px;
+    }
+
+    /* Atlas SVG */
+    .atlas-stage {
+      position: relative; width: 100%; height: 340px;
+      background: radial-gradient(circle at 50% 40%, #16263a 0%, #0b1320 100%);
+      border: 1px solid var(--gold-b); border-radius: 12px; overflow: hidden;
+      touch-action: none; user-select: none; cursor: grab;
+    }
+    .atlas-stage.dragging { cursor: grabbing; }
+    .atlas-vp { width: 100%; height: 100%; transform-origin: center center; will-change: transform; }
+    .atlas-ctrls { position: absolute; top: 8px; right: 8px; z-index: 6; display: flex; flex-direction: column; gap: 5px; }
+    .atlas-cbtn {
+      background: rgba(12, 13, 16, 0.9); color: var(--gold-l); border: 1px solid var(--gold-b);
+      border-radius: 8px; width: 34px; height: 30px; font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+    .atlas-zbadge {
+      position: absolute; bottom: 8px; left: 8px; z-index: 6;
+      background: rgba(12, 13, 16, 0.85); color: var(--gold-l); border: 1px solid var(--gold-b);
+      border-radius: 999px; padding: 2px 8px; font-size: 10px; font-weight: 800; pointer-events: none;
+    }
+
+    /* KPIs & Bars */
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    .kpi-box { background: var(--elev); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
+    .kpi-lbl { font-size: 10.5px; color: var(--muted); }
+    .kpi-val { font-size: 17px; font-weight: 900; color: var(--gold-l); margin-top: 2px; }
+    .kpi-sub { font-size: 10.5px; font-weight: 700; margin-top: 2px; }
+    .bar-row { margin-bottom: 8px; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 3px; }
+    .bar-track { height: 7px; background: rgba(255, 255, 255, 0.08); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+      background: rgba(12, 13, 16, 0.96); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--gold-b); padding: 6px 4px calc(6px + var(--safe-b));
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px;
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--muted); display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 2px; padding: 4px 2px; border-radius: 9px;
+      cursor: pointer; font-size: 10px; font-weight: 700;
+    }
+    .nav-btn .ico { font-size: 17px; line-height: 1; }
+    .nav-btn.active { color: var(--gold-l); background: rgba(212, 175, 55, 0.14); }
+
+    /* Modals & Lightbox */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 80; background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(5px); display: none; align-items: flex-end; justify-content: center;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-sheet {
+      width: 100%; max-width: 580px; max-height: 92vh; overflow-y: auto;
+      background: var(--card); border-top: 1px solid var(--gold);
+      border-radius: 20px 20px 0 0; padding: 14px 14px calc(18px + var(--safe-b));
+    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .modal-x { background: var(--elev); color: var(--gold-l); border: 1px solid var(--gold-b); border-radius: 50%; width: 32px; height: 32px; font-size: 15px; font-weight: 800; cursor: pointer; }
+
+    .lightbox {
+      position: fixed; inset: 0; z-index: 100; background: rgba(5, 4, 6, 0.96);
+      display: none; flex-direction: column; align-items: center; justify-content: center; padding: 14px;
+    }
+    .lightbox.open { display: flex; }
+    .lb-top { width: 100%; max-width: 380px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; gap: 6px; }
+    .lb-stage { width: 100%; max-width: 340px; }
+    .lb-vp { position: relative; width: 100%; height: 100%; overflow: hidden; touch-action: none; user-select: none; }
+    .lb-vp.can-pan { cursor: grab; }
+    .lb-vp.panning { cursor: grabbing; }
+    .lb-content { width: 100%; height: 100%; transform-origin: center center; will-change: transform; display: flex; align-items: center; justify-content: center; }
+    .lb-content img, .lb-content svg { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+
+    .consumer-box {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(127, 29, 29, 0.22));
+      border: 1px solid rgba(245, 158, 11, 0.42); border-radius: 12px; padding: 10px; margin-bottom: 10px;
+    }
+    .stars { display: inline-flex; gap: 2px; vertical-align: middle; }
+    .dup-panel { display: none; background: rgba(212, 175, 55, 0.1); border: 1px solid var(--gold-b); border-radius: 10px; padding: 9px; margin-bottom: 10px; }
+    .dup-panel.open { display: block; }
+    .nm-btn { background: var(--elev); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: 11.5px; font-weight: 800; color: var(--muted); cursor: pointer; }
+    .nm-btn.active { background: rgba(212, 175, 55, 0.22); border-color: var(--gold); color: var(--gold-l); }
+    .alert-box { background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.5); border-radius: 10px; padding: 9px; margin-bottom: 10px; font-size: 12px; color: #fde68a; }
+
+    /* Encart Conseil ou astuce (Onglet IA) */
+    .tip-box {
+      background: linear-gradient(145deg, rgba(212, 175, 55, 0.11), rgba(20, 22, 29, 0.94));
+      border: 1px solid var(--gold-b); border-radius: 12px; padding: 11px; margin-top: 8px;
+    }
+    .tip-box.done { border-color: rgba(34, 197, 94, 0.55); background: linear-gradient(145deg, rgba(22, 163, 74, 0.12), rgba(20, 22, 29, 0.94)); }
+    .tip-practical {
+      background: rgba(12, 13, 16, 0.72); border-left: 3px solid var(--gold);
+      border-radius: 7px; padding: 7px 9px; margin: 8px 0; font-size: 12px; color: #f3e8d2;
+    }
+    .tip-nav { display: flex; align-items: center; gap: 5px; }
+    .toast {
+      position: fixed; left: 50%; bottom: calc(74px + var(--safe-b)); transform: translateX(-50%) translateY(16px);
+      background: #23181e; color: var(--gold-l); border: 1px solid var(--gold); border-radius: 999px;
+      padding: 8px 16px; font-size: 12px; font-weight: 700; opacity: 0; pointer-events: none; transition: all 0.22s ease; z-index: 120; max-width: 92vw; text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <!-- Hidden File Inputs -->
+  <input type="file" id="inScanCam" class="hidden-input" accept="image/*" capture="environment" />
+  <input type="file" id="inScanGal" class="hidden-input" accept="image/*" />
+  <input type="file" id="inPhotoOnly" class="hidden-input" accept="image/*" />
+  <input type="file" id="inImportJson" class="hidden-input" accept=".json,application/json" />
+
+  <!-- Datalists dynamiques (saisie libre toujours autorisée) -->
+  <datalist id="dl-countries"></datalist>
+  <datalist id="dl-regions"></datalist>
+  <datalist id="dl-appellations"></datalist>
+  <datalist id="dl-subregions"></datalist>
+  <datalist id="dl-terroirs"></datalist>
+  <datalist id="dl-grapes"></datalist>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-ico">🍷</div>
+      <div style="min-width:0;">
+        <div class="brand-title">Ma Cave · <span>ECV35 &amp; Ambiant</span></div>
+        <div class="brand-sub">
+          <span class="badge-mini">Monde · 5 types · 48 pl.</span>
+          <span id="hdr-count">0 / 48 btl</span>
+        </div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn btn-gold" data-act="open-scan">📷 Scanner</button>
+      <button type="button" class="btn btn-wine" data-act="open-add">＋ Ajouter</button>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- TAB 1: CAVES -->
+    <section id="tab-cave" class="tab-panel active">
+      <div class="switcher">
+        <button type="button" class="sw-btn active" id="sw-essentiel_b" data-act="set-view" data-val="essentiel_b">❄️ Essentiel B<br><span id="cnt-ecv">(0/36)</span></button>
+        <button type="button" class="sw-btn" id="sw-ambiant" data-act="set-view" data-val="ambiant">🪵 Casier Ambiant<br><span id="cnt-amb">(0/12)</span></button>
+        <button type="button" class="sw-btn" id="sw-both" data-act="set-view" data-val="both">🏠 Les 2 caves<br><span id="cnt-both">(0/48)</span></button>
+      </div>
+
+      <div class="chips" id="cave-type-chips"></div>
+
+      <!-- Filtres synchronisés sur Caves -->
+      <div class="card" style="padding:8px;">
+        <div class="filter-grid" style="margin-bottom:0;">
+          <select id="cave-f-zone" class="select"></select>
+          <select id="cave-f-country" class="select"></select>
+          <select id="cave-f-region" class="select"></select>
+          <select id="cave-f-app" class="select"></select>
+          <select id="cave-f-terroir" class="select"></select>
+          <select id="cave-f-grape" class="select"></select>
+        </div>
+        <div id="cave-filter-summary"></div>
+      </div>
+
+      <!-- Essentiel B ECV35-CA1 -->
+      <div class="shrine" id="shrine-ecv">
+        <div class="row-between" style="margin-bottom:8px;">
+          <span class="plaque">❄️ ESSENTIEL B ECV35-CA1 · CLIMATISÉE</span>
+          <span class="muted" style="font-size:10px;font-weight:700;">36 emplacements</span>
+        </div>
+        <div class="ecv-chassis">
+          <div class="ecv-panel">
+            <span class="muted" style="font-size:11px;font-weight:700;">Température consigne</span>
+            <div class="row" style="gap:6px;">
+              <button type="button" class="btn btn-sm" data-act="temp-down">−</button>
+              <span class="ecv-led" id="led-temp">14°C</span>
+              <button type="button" class="btn btn-sm" data-act="temp-up">＋</button>
+            </div>
+          </div>
+          <div class="ecv-interior" id="ecv-shelves"></div>
+        </div>
+      </div>
+
+      <!-- Casier Ambiant -->
+      <div class="shrine" id="shrine-amb" style="display:none;">
+        <div class="row-between" style="margin-bottom:8px;">
+          <span class="plaque">🪵 CASIER AMBIANT · ZONE TEMPÉRÉE</span>
+          <span class="muted" style="font-size:10px;font-weight:700;" id="amb-badge">0 / 12</span>
+        </div>
+        <div class="oak-outer">
+          <div class="oak-inner">
+            <svg class="oak-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+              <line x1="0" y1="0" x2="100" y2="100" stroke="#181a1f" stroke-width="4" />
+              <line x1="100" y1="0" x2="0" y2="100" stroke="#181a1f" stroke-width="4" />
+            </svg>
+            <span class="amb-tag" style="top:4px;left:50%;transform:translateX(-50%);">Haut (A-H)</span>
+            <span class="amb-tag" style="bottom:4px;left:50%;transform:translateX(-50%);">Bas (A-B)</span>
+            <span class="amb-tag" style="left:4px;top:50%;transform:translateY(-50%) rotate(-90deg);">Gauche (A-G)</span>
+            <span class="amb-tag" style="right:4px;top:50%;transform:translateY(-50%) rotate(90deg);">Droite (A-D)</span>
+            <div id="amb-slots"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="cave-empty"></div>
+    </section>
+
+    <!-- TAB 2: STOCK -->
+    <section id="tab-stock" class="tab-panel">
+      <div class="card" style="padding:10px;">
+        <input type="text" id="stock-q" class="input" placeholder="🔍 Domaine, pays, région, appellation, terroir, cépage, millésime, code..." style="margin-bottom:8px;" />
+        <div class="chips" id="stock-type-chips"></div>
+        <div class="chips" id="stock-cave-chips"></div>
+        <div class="filter-grid">
+          <select id="stock-f-zone" class="select"></select>
+          <select id="stock-f-country" class="select"></select>
+          <select id="stock-f-region" class="select"></select>
+          <select id="stock-f-app" class="select"></select>
+          <select id="stock-f-terroir" class="select"></select>
+          <select id="stock-f-grape" class="select"></select>
+          <select id="stock-f-mat" class="select">
+            <option value="">⏳ Maturité : Toutes</option>
+            <option value="keep">🕰️ À garder</option>
+            <option value="ready">🍷 Prêt</option>
+            <option value="apogee">✅ Apogée</option>
+            <option value="urgent">🔥 Urgent / Dépassé</option>
+          </select>
+          <select id="stock-sort" class="select">
+            <option value="slot">Tri : Emplacement</option>
+            <option value="val_desc">Tri : Cote actuelle (↓)</option>
+            <option value="val_asc">Tri : Cote actuelle (↑)</option>
+            <option value="buy_desc">Tri : Prix réel acheté</option>
+            <option value="obs_desc">Tri : Prix constaté</option>
+            <option value="gain_desc">Tri : Plus-value (€)</option>
+            <option value="consumer">Tri : ⭐ Note conso /5</option>
+            <option value="vintage">Tri : Millésime</option>
+            <option value="peak">Tri : Apogée</option>
+            <option value="name">Tri : Nom / Domaine</option>
+          </select>
+        </div>
+        <div id="stock-subtotal"></div>
+      </div>
+      <div id="stock-list"></div>
+    </section>
+
+    <!-- TAB 3: CARTE (3 ONGLETS : FRANCE · EUROPE · MONDE) -->
+    <section id="tab-carte" class="tab-panel">
+      <div class="switcher" id="map-tabs">
+        <button type="button" class="sw-btn active" id="mtab-france" data-act="set-map-tab" data-val="france">🇫🇷 France<br><span id="mcnt-france">(0)</span></button>
+        <button type="button" class="sw-btn" id="mtab-europe" data-act="set-map-tab" data-val="europe">🇪🇺 Europe<br><span id="mcnt-europe">(0)</span></button>
+        <button type="button" class="sw-btn" id="mtab-monde" data-act="set-map-tab" data-val="monde">🌍 Monde<br><span id="mcnt-monde">(0)</span></button>
+      </div>
+
+      <div class="chips" id="map-shortcuts"></div>
+
+      <div class="card" style="padding:8px;">
+        <div class="atlas-stage" id="atlas-stage">
+          <div class="atlas-ctrls">
+            <button type="button" class="atlas-cbtn" data-act="atlas-in">+</button>
+            <button type="button" class="atlas-cbtn" data-act="atlas-out">−</button>
+            <button type="button" class="atlas-cbtn" data-act="atlas-reset">⌖</button>
+          </div>
+          <div class="atlas-zbadge" id="atlas-zbadge">Zoom x1.0</div>
+          <div class="atlas-vp" id="atlas-vp"></div>
+        </div>
+      </div>
+
+      <div class="chips" id="map-type-chips"></div>
+      <div class="card" style="padding:8px;">
+        <div class="filter-grid" style="margin-bottom:0;">
+          <select id="map-f-country" class="select"></select>
+          <select id="map-f-region" class="select"></select>
+          <select id="map-f-app" class="select"></select>
+          <select id="map-f-grape" class="select"></select>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">
+          <span id="map-sel-title">📍 Bouteilles sur la carte</span>
+          <button type="button" class="btn btn-sm" data-act="map-clear-pin">Tout voir</button>
+        </div>
+        <div id="map-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: BILAN -->
+    <section id="tab-bilan" class="tab-panel">
+      <div class="kpi-grid" id="bilan-kpis"></div>
+      <div class="card card-gold">
+        <div class="card-title"><span>🏆 Top 5 · Bouteilles les plus cotées</span></div>
+        <div id="bilan-top-val"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>📈 Top 5 · Plus fortes plus-values</span></div>
+        <div id="bilan-top-gain"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>🏠 Remplissage par cave</span></div>
+        <div id="bilan-caves"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>🍾 Répartition de la cote par type de vin</span></div>
+        <div id="bilan-types"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>🌍 Répartition par zone (France / Europe / Monde) &amp; pays</span></div>
+        <div id="bilan-zones"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>🗺️ Répartition de la cote par région / origine</span></div>
+        <div id="bilan-origins"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>⏳ Alertes apogée &amp; carafage</span></div>
+        <div id="bilan-alerts"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: SOMMELIER IA -->
+    <section id="tab-ia" class="tab-panel">
+      <!-- Encart Conseil ou astuce géré par l'IA -->
+      <div class="card card-gold" id="ia-tip-card">
+        <div class="card-title">
+          <span>💡 Conseil ou astuce</span>
+          <div class="tip-nav" id="tip-nav"></div>
+        </div>
+        <p class="muted" style="font-size:11.5px;margin:0 0 8px;">L'IA audite vos 2 caves en temps réel : déplacements optimaux, rotation, équilibre et idées œnologiques.</p>
+        <div class="chips" id="tip-theme-chips"></div>
+        <div class="row" style="gap:6px;margin-bottom:4px;">
+          <button type="button" class="btn btn-gold" data-act="tip-gen-ai" style="flex:1;padding:9px;">✨ Générer un conseil IA</button>
+          <button type="button" class="btn btn-sm" data-act="tip-gen-local" title="Audit instantané hors-ligne">🔍 Astuce rapide locale</button>
+        </div>
+        <div id="tip-status"></div>
+        <div id="tip-display"></div>
+      </div>
+
+      <div class="card card-gold">
+        <div class="card-title"><span>🤖 Sommelier IA (France · Europe · Monde)</span></div>
+        <p class="muted" style="font-size:12px;margin:0 0 8px;">Posez une question sur votre stock réel (accords mets-vins, apogée, équilibre géographique, valorisation) :</p>
+        <div class="chips">
+          <button type="button" class="chip" data-act="ia-quick" data-val="Quel accord mets-vins proposes-tu pour un dîner ce soir avec ma cave réelle ?">🍽️ Accord mets-vins</button>
+          <button type="button" class="chip" data-act="ia-quick" data-val="Quelle bouteille idéale ouvrir ce soir parmi mon stock ?">🍷 Ouvrir ce soir</button>
+          <button type="button" class="chip" data-act="ia-quick" data-val="Analyse l'équilibre de ma cave (France/Europe/Monde, types, maturité et valorisation).">🌍 Équilibre de cave</button>
+          <button type="button" class="chip" data-act="ia-quick" data-val="Quels vins dois-je boire en priorité selon leur fenêtre de garde ?">⏳ À boire bientôt</button>
+        </div>
+        <textarea id="ia-prompt" class="textarea" rows="3" placeholder="Ex : Quel vin de ma cave avec un risotto aux truffes ou un magret de canard ?"></textarea>
+        <button type="button" class="btn btn-gold" data-act="ask-ia" style="width:100%;margin-top:8px;padding:10px;">✨ Consulter le Sommelier</button>
+      </div>
+      <div id="ia-out"></div>
+    </section>
+
+    <!-- TAB 6: DONNÉES -->
+    <section id="tab-donnees" class="tab-panel">
+      <div class="card card-gold">
+        <div class="card-title"><span>🔑 Clé API Gemini</span></div>
+        <p class="muted" style="font-size:11.5px;margin:0 0 8px;">Priorité : <code>gemini-3.5-flash-lite</code> → <code>3.5-flash</code> → <code>2.5-flash</code> → <code>2.5-flash-lite</code> + détection auto.</p>
+        <div id="api-badge" style="margin-bottom:6px;"></div>
+        <div id="api-model-badge" class="muted" style="font-size:11.5px;margin-bottom:8px;"></div>
+        <div id="api-model-wrap" style="margin-bottom:8px;display:none;">
+          <label for="api-model-sel" class="muted" style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">Modèle Gemini :</label>
+          <select id="api-model-sel" class="select"></select>
+        </div>
+        <div class="row" style="margin-bottom:8px;flex-wrap:nowrap;">
+          <input type="password" id="api-key-in" class="input" style="flex:1;" placeholder="Collez votre clé API Gemini..." />
+          <button type="button" class="btn" data-act="toggle-api-vis">👁️</button>
+        </div>
+        <div class="row">
+          <button type="button" class="btn btn-gold" data-act="save-api">💾 Enregistrer</button>
+          <button type="button" class="btn btn-ok" data-act="test-api">🔌 Tester</button>
+          <button type="button" class="btn btn-wine" data-act="detect-models">🔄 Détecter modèles</button>
+          <button type="button" class="btn btn-danger" data-act="clear-api">🗑️ Effacer</button>
+        </div>
+        <div id="api-test-out" style="margin-top:8px;font-size:12px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>💾 Sauvegarde JSON (2 caves)</span></div>
+        <div id="export-info" class="muted" style="font-size:11.5px;margin-bottom:8px;"></div>
+        <div style="display:flex;flex-direction:column;gap:7px;">
+          <button type="button" class="btn btn-gold" data-act="export-hd">💾 Export Complet (avec photos HD)</button>
+          <div class="row">
+            <button type="button" class="btn" data-act="export-lite" style="flex:1;">📄 Export Léger (sans photos HD)</button>
+            <button type="button" class="btn btn-wine" data-act="import-json" style="flex:1;">📥 Importer JSON</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-gold">
+        <div class="card-title"><span>📱 Déploiement PWA (Netlify)</span></div>
+        <p class="muted" style="font-size:11.5px;margin:0 0 8px;">Placez <code>manifest.json</code> et <code>sw.js</code> à côté de <code>index.html</code> sur Netlify pour installer l'app en plein écran hors-ligne.</p>
+        <button type="button" class="btn btn-gold" data-act="pwa-install" style="width:100%;margin-bottom:8px;">📲 Installer sur l'écran d'accueil</button>
+        <div class="row">
+          <button type="button" class="btn btn-sm" data-act="dl-manifest" style="flex:1;">⬇️ Télécharger manifest.json</button>
+          <button type="button" class="btn btn-sm" data-act="dl-sw" style="flex:1;">⬇️ Télécharger sw.js</button>
+        </div>
+      </div>
+
+      <div class="card card-danger">
+        <div class="card-title" style="color:#fecaca;"><span>🗑️ Vider le contenu des caves</span></div>
+        <p class="muted" style="font-size:11.5px;margin:0 0 10px;">Confirmation en 2 clics. Nettoie IndexedDB tout en conservant votre clé API Gemini.</p>
+        <div style="display:flex;flex-direction:column;gap:7px;">
+          <button type="button" class="btn btn-danger" id="btn-clr-ecv" data-act="clear-cave" data-val="essentiel_b">❄️ Vider Essentiel B (0 bout.)</button>
+          <button type="button" class="btn btn-danger" id="btn-clr-amb" data-act="clear-cave" data-val="ambiant">🪵 Vider Casier Ambiant (0 bout.)</button>
+          <button type="button" class="btn btn-danger" id="btn-clr-all" data-act="clear-cave" data-val="all">⚠️ Vider les 2 caves (0 bout.)</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn active" data-act="tab" data-val="cave"><span class="ico">🍷</span><span>Caves</span></button>
+    <button type="button" class="nav-btn" data-act="tab" data-val="stock"><span class="ico">📦</span><span>Stock</span></button>
+    <button type="button" class="nav-btn" data-act="tab" data-val="carte"><span class="ico">🗺️</span><span>Carte</span></button>
+    <button type="button" class="nav-btn" data-act="tab" data-val="bilan"><span class="ico">📊</span><span>Bilan</span></button>
+    <button type="button" class="nav-btn" data-act="tab" data-val="ia"><span class="ico">🤖</span><span>IA</span></button>
+    <button type="button" class="nav-btn" data-act="tab" data-val="donnees"><span class="ico">⚙️</span><span>Données</span></button>
+  </nav>
+
+  <!-- Modal Scanner -->
+  <div class="modal-bg" id="m-scan" data-bg="modal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <strong style="color:var(--gold-l);">📷 Scanner une étiquette</strong>
+        <button type="button" class="modal-x" data-act="close-modals">✕</button>
+      </div>
+      <p class="muted" style="font-size:12px;margin:0 0 12px;">Photo 3/4 HD (1080×1440) stockée en IndexedDB + reconnaissance Gemini Vision (Monde entier, pays, région, appellation, rive/terroir, cépages, GPS, 3 prix, note conso).</p>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button type="button" class="btn btn-gold" data-act="scan-cam" style="padding:12px;">📷 Appareil photo</button>
+        <button type="button" class="btn btn-wine" data-act="scan-gal" style="padding:12px;">🖼️ Galerie (Scan IA)</button>
+        <button type="button" class="btn" data-act="open-add" style="padding:10px;">✏️ Saisie manuelle / Auto-remplissage IA</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Detail -->
+  <div class="modal-bg" id="m-detail" data-bg="modal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <strong style="color:var(--gold-l);" id="det-title">Fiche bouteille</strong>
+        <button type="button" class="modal-x" data-act="close-modals">✕</button>
+      </div>
+      <div id="det-body"></div>
+    </div>
+  </div>
+
+  <!-- Modal Add/Edit -->
+  <div class="modal-bg" id="m-form" data-bg="modal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <strong style="color:var(--gold-l);" id="form-title">Ajouter une bouteille</strong>
+        <button type="button" class="modal-x" data-act="close-modals">✕</button>
+      </div>
+      <form id="b-form" novalidate>
+        <input type="hidden" id="f-id" />
+
+        <!-- Bandeau IA dédié -->
+        <div class="ai-banner">
+          <div class="row-between" style="margin-bottom:6px;">
+            <strong style="font-size:12px;color:var(--gold-l);">✨ Assistant IA · Création rapide</strong>
+            <div class="row" style="gap:5px;">
+              <button type="button" class="btn btn-sm btn-gold" data-act="scan-cam">📷 Scanner étiquette</button>
+              <button type="button" class="btn btn-sm btn-wine" data-act="scan-gal">🖼️ Galerie IA</button>
+            </div>
+          </div>
+          <div class="muted" style="font-size:11px;">Scannez l'étiquette ou saisissez simplement le nom ci-dessous puis cliquez sur <strong>✨ Remplir par IA</strong>.</div>
+        </div>
+
+        <div id="f-status"></div>
+
+        <div class="row" style="margin-bottom:10px;align-items:flex-start;">
+          <div style="width:82px;flex-shrink:0;" id="f-preview"></div>
+          <div style="flex:1;min-width:160px;">
+            <div class="field" style="margin-bottom:6px;">
+              <label>Nom / Domaine / Château *</label>
+              <div class="row" style="gap:5px;flex-wrap:nowrap;">
+                <input type="text" id="f-domain" class="input" placeholder="Ex : Château Haut-Batailley, Barolo Cannubi..." style="flex:1;min-width:0;" />
+                <button type="button" class="btn btn-sm btn-gold" data-act="ai-autofill" title="Remplir toute la fiche par IA" style="white-space:nowrap;">✨ Remplir par IA</button>
+              </div>
+            </div>
+            <div class="row" style="gap:5px;">
+              <button type="button" class="btn btn-sm" data-act="photo-only" style="flex:1;">📸 Photo seule</button>
+              <button type="button" class="btn btn-sm btn-danger" data-act="rm-photo">🗑️</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label>Type de vin *</label>
+            <select id="f-type" class="select">
+              <option value="rouge">🍷 Rouge</option>
+              <option value="blanc">🥂 Blanc</option>
+              <option value="rose">🌸 Rosé</option>
+              <option value="mousseux">🫧 Mousseux</option>
+              <option value="champagne">🍾 Champagne</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Millésime / NM</label>
+            <div class="row" style="gap:5px;flex-wrap:nowrap;">
+              <input type="number" id="f-vintage" class="input" min="1950" max="2035" placeholder="2020" style="min-width:0;flex:1;" />
+              <button type="button" class="nm-btn" id="btn-nm" data-act="toggle-nm">NM</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label>Cave</label>
+            <select id="f-cave" class="select">
+              <option value="essentiel_b">❄️ Essentiel B (36 pl.)</option>
+              <option value="ambiant">🪵 Casier Ambiant (12 pl.)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Emplacement</label>
+            <select id="f-slot" class="select"></select>
+          </div>
+        </div>
+
+        <!-- Bloc Géographie & Terroir Monde -->
+        <div class="card" style="padding:9px;margin-bottom:10px;background:#111319;">
+          <div style="font-size:11.5px;font-weight:800;color:var(--gold-l);margin-bottom:6px;">🌍 Origine, Terroir &amp; Cépages (France · Europe · Monde)</div>
+          <div class="form-grid">
+            <div class="field">
+              <label>Pays *</label>
+              <input type="text" id="f-country" class="input" list="dl-countries" placeholder="France, Italie, Chili..." />
+            </div>
+            <div class="field">
+              <label>Zone carte</label>
+              <select id="f-zone" class="select">
+                <option value="france">🇫🇷 France</option>
+                <option value="europe">🇪🇺 Europe</option>
+                <option value="monde">🌍 Monde</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label>Région viticole</label>
+              <input type="text" id="f-region" class="input" list="dl-regions" placeholder="Bordeaux, Piémont, Mendoza..." />
+            </div>
+            <div class="field">
+              <label>Appellation (AOC/DOCG/AVA...)</label>
+              <input type="text" id="f-app" class="input" list="dl-appellations" placeholder="Pauillac, Barolo, Marlborough..." />
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label>Sous-région / Rive</label>
+              <input type="text" id="f-subregion" class="input" list="dl-subregions" placeholder="Rive Gauche, Côte de Nuits..." />
+            </div>
+            <div class="field">
+              <label>Terroir / Sol</label>
+              <input type="text" id="f-terroir" class="input" list="dl-terroirs" placeholder="Graves, Argilo-calcaire, Schistes..." />
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:6px;">
+            <label>Cépage(s) (séparés par virgules)</label>
+            <input type="text" id="f-grapes" class="input" list="dl-grapes" placeholder="Cabernet Sauvignon, Merlot, Nebbiolo..." />
+          </div>
+          <div class="form-grid">
+            <div class="field" style="margin-bottom:0;"><label>Latitude (GPS)</label><input type="number" id="f-lat" class="input" step="0.001" placeholder="45.20" /></div>
+            <div class="field" style="margin-bottom:0;"><label>Longitude (GPS)</label><input type="number" id="f-lng" class="input" step="0.001" placeholder="-0.75" /></div>
+          </div>
+        </div>
+
+        <!-- Bloc Tarification & Valorisation -->
+        <div class="price-box">
+          <div style="font-size:11.5px;font-weight:800;color:var(--gold-l);margin-bottom:6px;">💶 Tarification &amp; Valorisation (€)</div>
+          <div class="form-grid-3">
+            <div class="field" style="margin-bottom:4px;"><label>Prix réel acheté</label><input type="number" id="f-buy" class="input" min="0" step="0.5" placeholder="18" /></div>
+            <div class="field" style="margin-bottom:4px;"><label>Prix constaté</label><input type="number" id="f-obs" class="input" min="0" step="0.5" placeholder="24" /></div>
+            <div class="field" style="margin-bottom:4px;"><label>Cote actuelle</label><input type="number" id="f-val" class="input" min="0" step="0.5" placeholder="28" /></div>
+          </div>
+          <div id="f-price-live" style="font-size:11px;margin-top:4px;"></div>
+        </div>
+
+        <div class="form-grid-3">
+          <div class="field"><label>Boire dès</label><input type="number" id="f-pstart" class="input" min="2000" max="2060" /></div>
+          <div class="field"><label>Apogée</label><input type="number" id="f-peak" class="input" min="2000" max="2065" /></div>
+          <div class="field"><label>Boire jusqu'à</label><input type="number" id="f-pend" class="input" min="2000" max="2070" /></div>
+        </div>
+
+        <div class="form-grid-3">
+          <div class="field"><label>Service (°C)</label><input type="text" id="f-serve" class="input" placeholder="16-18°C" /></div>
+          <div class="field"><label>Carafage (min)</label><input type="number" id="f-decant" class="input" min="0" max="360" value="30" /></div>
+          <div class="field"><label>Alcool (%)</label><input type="number" id="f-abv" class="input" min="0" max="25" step="0.5" placeholder="13.5" /></div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field"><label>⭐ Note conso (/5)</label><input type="number" id="f-crating" class="input" min="0" max="5" step="0.1" placeholder="4.2" /></div>
+          <div class="field"><label>Note interne (/100)</label><input type="number" id="f-score" class="input" min="50" max="100" placeholder="90" /></div>
+        </div>
+
+        <div class="field"><label>Résumé avis consommateurs</label><input type="text" id="f-csum" class="input" placeholder="Fruits noirs, belle fraîcheur..." /></div>
+        <div class="field"><label>Accords mets-vins &amp; notes de dégustation</label><textarea id="f-notes" class="textarea" rows="2" placeholder="Accords, arômes, garde..."></textarea></div>
+
+        <div class="row">
+          <button type="button" class="btn btn-gold" data-act="save-bottle" style="flex:1;padding:11px;">💾 Enregistrer</button>
+          <button type="button" class="btn" data-act="close-modals">Annuler</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Lightbox HD -->
+  <div class="lightbox" id="lightbox" data-bg="lightbox">
+    <div class="lb-top">
+      <div class="row" style="gap:4px;">
+        <span class="pill pill-ok" id="lb-badge">HD</span>
+        <button type="button" class="btn btn-sm" data-act="lb-z" data-val="1">x1</button>
+        <button type="button" class="btn btn-sm" data-act="lb-z" data-val="2">x2</button>
+        <button type="button" class="btn btn-sm" data-act="lb-z" data-val="3">x3</button>
+        <button type="button" class="btn btn-sm" data-act="lb-z" data-val="4">x4</button>
+        <button type="button" class="btn btn-sm" id="lb-center" data-act="lb-center" style="display:none;">⌖ Centrer</button>
+      </div>
+      <button type="button" class="modal-x" data-act="close-lb">✕</button>
+    </div>
+    <div class="lb-stage">
+      <div class="photo-frame" style="cursor:default;">
+        <div class="photo-frame-in">
+          <div class="lb-vp" id="lb-vp"><div class="lb-content" id="lb-content"></div></div>
+          <div class="photo-cart" id="lb-cart"><span></span><span></span></div>
+        </div>
+      </div>
+    </div>
+    <div id="lb-cap" style="margin-top:10px;text-align:center;font-size:12px;color:var(--gold-l);font-weight:700;"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      window.addEventListener('error', function (e) { console.error('Global guard:', e.message); });
+
+      const YEAR = new Date().getFullYear();
+      const STORE_KEY = 'ma_cave_v7';
+      const LEGACY_KEYS = ['ma_cave_v6', 'ma_cave_v5', 'ma_cave_v4', 'essentiel_b_ecv35_ca1_v3'];
+      const API_KEY_K = 'ecv35_gemini_api_key';
+      const ACTIVE_M_K = 'ecv35_active_gemini_model';
+      const PREF_M_K = 'ecv35_preferred_gemini_model';
+      const DEFAULT_GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'];
+
+      const WINE_TYPES = {
+        rouge: { code: 'rouge', label: 'Rouge', icon: '🍷', color: '#9f1239', text: '#ffffff', serve: '16-18°C' },
+        blanc: { code: 'blanc', label: 'Blanc', icon: '🥂', color: '#eab308', text: '#1a1405', serve: '10-12°C' },
+        rose: { code: 'rose', label: 'Rosé', icon: '🌸', color: '#f472b6', text: '#240b12', serve: '8-10°C' },
+        mousseux: { code: 'mousseux', label: 'Mousseux', icon: '🫧', color: '#38bdf8', text: '#0b1822', serve: '7-9°C' },
+        champagne: { code: 'champagne', label: 'Champagne', icon: '🍾', color: '#fde047', text: '#1a1405', ring: true, serve: '8-10°C' }
+      };
+      const FRESH_TYPES = ['blanc', 'rose', 'mousseux', 'champagne'];
+
+      /* Référentiel géographique mondial (130+ entrées pour GPS & autocomplétion libre) */
+      const EUROPE_COUNTRIES = ['france','italie','espagne','portugal','allemagne','autriche','suisse','grèce','grece','hongrie','géorgie','georgie','royaume-uni','angleterre','croatie','slovénie','slovenie','roumanie','bulgarie','moldavie','luxembourg','belgique','république tchèque','slovaquie','chypre','malte','serbie','arménie'];
+      const WORLD_COUNTRIES = [
+        'France','Italie','Espagne','Portugal','Allemagne','Autriche','Suisse','Grèce','Hongrie','Géorgie','Royaume-Uni','Croatie','Slovénie','Roumanie','Bulgarie','Moldavie','Luxembourg',
+        'États-Unis','Argentine','Chili','Australie','Nouvelle-Zélande','Afrique du Sud','Canada','Liban','Japon','Maroc','Uruguay','Brésil','Mexique','Chine','Israël','Tunisie'
+      ];
+      const TERROIR_SUGGESTIONS = [
+        'Graves garonnaises','Argilo-calcaire','Coteaux calcaires','Schistes','Granit','Sols volcaniques','Galets roulés','Craie','Terra Rossa','Ardoise','Loess','Sables','Marnes kimméridgiennes','Molasse','Basalte','Alluvions'
+      ];
+      const GRAPE_SUGGESTIONS = [
+        'Cabernet Sauvignon','Merlot','Cabernet Franc','Petit Verdot','Pinot Noir','Chardonnay','Syrah','Grenache','Mourvèdre','Sauvignon Blanc','Chenin Blanc','Riesling','Gewurztraminer','Pinot Gris','Gamay','Malbec','Tannat','Viognier','Marsanne','Roussanne','Carignan','Cinsault','Sémillon','Muscat','Savagnin','Trousseau','Poulsard',
+        'Nebbiolo','Sangiovese','Barbera','Corvina','Montepulciano','Nero d\'Avola','Primitivo','Aglianico','Pinot Grigio','Glera','Vermentino','Trebbiano',
+        'Tempranillo','Garnacha','Albariño','Verdejo','Monastrell','Mencía','Palomino','Touriga Nacional','Touriga Franca','Alvarinho','Baga',
+        'Grüner Veltliner','Blaufränkisch','Zweigelt','Chasselas','Assyrtiko','Xinomavro','Agiorgitiko','Furmint','Saperavi','Rkatsiteli',
+        'Zinfandel','Carménère','Torrontés','Pinotage','Shiraz','Koshu'
+      ];
+      const SUBREGION_SUGGESTIONS = [
+        'Rive Gauche','Rive Droite','Entre-Deux-Mers','Médoc','Graves','Côte de Nuits','Côte de Beaune','Côte Chalonnaise','Mâconnais','Chablisien',
+        'Rhône Nord','Rhône Sud','Montagne de Reims','Côte des Blancs','Vallée de la Marne','Napa Valley','Sonoma','Willamette Valley','Vallée d\'Uco','Maipo','Barossa Valley','Marlborough','Stellenbosch','Douro Superior','Rioja Alta'
+      ];
+
+      /* Dictionnaire GPS (lat, lng, country, region, subRegion) */
+      const GEO_DICT = {
+        /* Bordeaux Rive Gauche */
+        'pauillac': [45.200, -0.750, 'France', 'Bordeaux', 'Rive Gauche'],
+        'margaux': [45.041, -0.676, 'France', 'Bordeaux', 'Rive Gauche'],
+        'saint-julien': [45.166, -0.736, 'France', 'Bordeaux', 'Rive Gauche'],
+        'saint-estèphe': [45.264, -0.772, 'France', 'Bordeaux', 'Rive Gauche'],
+        'saint-estephe': [45.264, -0.772, 'France', 'Bordeaux', 'Rive Gauche'],
+        'haut-médoc': [45.120, -0.740, 'France', 'Bordeaux', 'Rive Gauche'],
+        'médoc': [45.320, -0.890, 'France', 'Bordeaux', 'Rive Gauche'],
+        'moulis': [45.060, -0.770, 'France', 'Bordeaux', 'Rive Gauche'],
+        'listrac': [45.074, -0.790, 'France', 'Bordeaux', 'Rive Gauche'],
+        'pessac-léognan': [44.750, -0.620, 'France', 'Bordeaux', 'Rive Gauche'],
+        'graves': [44.650, -0.450, 'France', 'Bordeaux', 'Rive Gauche'],
+        'sauternes': [44.531, -0.343, 'France', 'Bordeaux', 'Rive Gauche'],
+        'barsac': [44.609, -0.314, 'France', 'Bordeaux', 'Rive Gauche'],
+        /* Bordeaux Rive Droite */
+        'saint-émilion': [44.894, -0.156, 'France', 'Bordeaux', 'Rive Droite'],
+        'saint-emilion': [44.894, -0.156, 'France', 'Bordeaux', 'Rive Droite'],
+        'pomerol': [44.932, -0.200, 'France', 'Bordeaux', 'Rive Droite'],
+        'lalande-de-pomerol': [44.956, -0.205, 'France', 'Bordeaux', 'Rive Droite'],
+        'fronsac': [44.924, -0.258, 'France', 'Bordeaux', 'Rive Droite'],
+        'canon-fronsac': [44.920, -0.268, 'France', 'Bordeaux', 'Rive Droite'],
+        'côtes de bourg': [45.040, -0.558, 'France', 'Bordeaux', 'Rive Droite'],
+        'blaye': [45.128, -0.662, 'France', 'Bordeaux', 'Rive Droite'],
+        'castillon': [44.853, -0.044, 'France', 'Bordeaux', 'Rive Droite'],
+        'entre-deux-mers': [44.760, -0.220, 'France', 'Bordeaux', 'Entre-Deux-Mers'],
+        'bordeaux': [44.840, -0.580, 'France', 'Bordeaux', ''],
+        /* Autres régions France */
+        'bourgogne': [47.050, 4.840, 'France', 'Bourgogne', ''],
+        'chablis': [47.815, 3.797, 'France', 'Bourgogne', 'Chablisien'],
+        'gevrey-chambertin': [47.227, 4.968, 'France', 'Bourgogne', 'Côte de Nuits'],
+        'vosne-romanée': [47.159, 4.954, 'France', 'Bourgogne', 'Côte de Nuits'],
+        'nuits-saint-georges': [47.137, 4.950, 'France', 'Bourgogne', 'Côte de Nuits'],
+        'meursault': [46.978, 4.770, 'France', 'Bourgogne', 'Côte de Beaune'],
+        'puligny-montrachet': [46.946, 4.754, 'France', 'Bourgogne', 'Côte de Beaune'],
+        'pommard': [47.009, 4.795, 'France', 'Bourgogne', 'Côte de Beaune'],
+        'pouilly-fuissé': [46.298, 4.742, 'France', 'Bourgogne', 'Mâconnais'],
+        'champagne': [49.050, 3.950, 'France', 'Champagne', ''],
+        'reims': [49.258, 4.032, 'France', 'Champagne', 'Montagne de Reims'],
+        'épernay': [49.040, 3.959, 'France', 'Champagne', 'Vallée de la Marne'],
+        'vallée du rhône': [44.550, 4.820, 'France', 'Vallée du Rhône', ''],
+        'côte-rôtie': [45.490, 4.800, 'France', 'Vallée du Rhône', 'Rhône Nord'],
+        'condrieu': [45.463, 4.767, 'France', 'Vallée du Rhône', 'Rhône Nord'],
+        'hermitage': [45.075, 4.835, 'France', 'Vallée du Rhône', 'Rhône Nord'],
+        'crozes-hermitage': [45.090, 4.845, 'France', 'Vallée du Rhône', 'Rhône Nord'],
+        'cornas': [44.963, 4.848, 'France', 'Vallée du Rhône', 'Rhône Nord'],
+        'châteauneuf-du-pape': [44.056, 4.831, 'France', 'Vallée du Rhône', 'Rhône Sud'],
+        'gigondas': [44.164, 5.004, 'France', 'Vallée du Rhône', 'Rhône Sud'],
+        'vacqueyras': [44.139, 4.982, 'France', 'Vallée du Rhône', 'Rhône Sud'],
+        'côtes du rhône': [44.180, 4.820, 'France', 'Vallée du Rhône', 'Rhône Sud'],
+        'vallée de la loire': [47.350, 0.650, 'France', 'Vallée de la Loire', ''],
+        'sancerre': [47.331, 2.839, 'France', 'Vallée de la Loire', 'Centre-Loire'],
+        'pouilly-fumé': [47.283, 2.958, 'France', 'Vallée de la Loire', 'Centre-Loire'],
+        'chinon': [47.167, 0.243, 'France', 'Vallée de la Loire', 'Touraine'],
+        'vouvray': [47.412, 0.799, 'France', 'Vallée de la Loire', 'Touraine'],
+        'saumur': [47.260, -0.076, 'France', 'Vallée de la Loire', 'Anjou-Saumur'],
+        'muscadet': [47.140, -1.350, 'France', 'Vallée de la Loire', 'Pays Nantais'],
+        'alsace': [48.150, 7.320, 'France', 'Alsace', ''],
+        'beaujolais': [46.150, 4.680, 'France', 'Beaujolais', ''],
+        'morgon': [46.160, 4.685, 'France', 'Beaujolais', ''],
+        'moulin-à-vent': [46.215, 4.745, 'France', 'Beaujolais', ''],
+        'provence': [43.450, 6.150, 'France', 'Provence', ''],
+        'bandol': [43.136, 5.753, 'France', 'Provence', ''],
+        'côtes de provence': [43.400, 6.200, 'France', 'Provence', ''],
+        'languedoc': [43.550, 3.450, 'France', 'Languedoc-Roussillon', ''],
+        'pic saint-loup': [43.780, 3.810, 'France', 'Languedoc-Roussillon', ''],
+        'corbières': [43.100, 2.750, 'France', 'Languedoc-Roussillon', ''],
+        'minervois': [43.300, 2.650, 'France', 'Languedoc-Roussillon', ''],
+        'roussillon': [42.700, 2.800, 'France', 'Languedoc-Roussillon', ''],
+        'sud-ouest': [44.050, 0.850, 'France', 'Sud-Ouest', ''],
+        'cahors': [44.448, 1.441, 'France', 'Sud-Ouest', ''],
+        'madiran': [43.550, -0.060, 'France', 'Sud-Ouest', ''],
+        'jurançon': [43.285, -0.390, 'France', 'Sud-Ouest', ''],
+        'jura': [46.850, 5.750, 'France', 'Jura', ''],
+        'arbois': [46.903, 5.774, 'France', 'Jura', ''],
+        'savoie': [45.550, 6.000, 'France', 'Savoie', ''],
+        'corse': [42.150, 9.100, 'France', 'Corse', ''],
+        'patrimonio': [42.697, 9.362, 'France', 'Corse', ''],
+        /* Europe */
+        'italie': [43.200, 11.400, 'Italie', 'Toscane', ''],
+        'piémont': [44.650, 8.000, 'Italie', 'Piémont', ''],
+        'barolo': [44.610, 7.942, 'Italie', 'Piémont', 'Langhe'],
+        'barbaresco': [44.725, 8.081, 'Italie', 'Piémont', 'Langhe'],
+        'toscane': [43.350, 11.300, 'Italie', 'Toscane', ''],
+        'chianti': [43.460, 11.340, 'Italie', 'Toscane', ''],
+        'brunello di montalcino': [43.058, 11.489, 'Italie', 'Toscane', ''],
+        'bolgheri': [43.235, 10.618, 'Italie', 'Toscane', ''],
+        'vénétie': [45.500, 11.500, 'Italie', 'Vénétie', ''],
+        'valpolicella': [45.530, 10.900, 'Italie', 'Vénétie', ''],
+        'amarone': [45.530, 10.900, 'Italie', 'Vénétie', ''],
+        'prosecco': [45.900, 12.150, 'Italie', 'Vénétie', ''],
+        'sicile': [37.750, 14.950, 'Italie', 'Sicile', ''],
+        'etna': [37.780, 15.050, 'Italie', 'Sicile', ''],
+        'pouilles': [40.800, 17.100, 'Italie', 'Pouilles', ''],
+        'espagne': [41.600, -3.500, 'Espagne', 'Rioja', ''],
+        'rioja': [42.460, -2.650, 'Espagne', 'Rioja', 'Rioja Alta'],
+        'ribera del duero': [41.670, -3.700, 'Espagne', 'Castille-et-León', ''],
+        'priorat': [41.200, 0.780, 'Espagne', 'Catalogne', ''],
+        'cava': [41.400, 1.750, 'Espagne', 'Catalogne', 'Penedès'],
+        'rías baixas': [42.450, -8.700, 'Espagne', 'Galice', ''],
+        'jerez': [36.685, -6.137, 'Espagne', 'Andalousie', ''],
+        'portugal': [41.150, -7.800, 'Portugal', 'Douro', ''],
+        'douro': [41.160, -7.600, 'Portugal', 'Douro', ''],
+        'porto': [41.150, -7.800, 'Portugal', 'Douro', ''],
+        'alentejo': [38.550, -7.700, 'Portugal', 'Alentejo', ''],
+        'vinho verde': [41.650, -8.400, 'Portugal', 'Minho', ''],
+        'allemagne': [49.900, 7.600, 'Allemagne', 'Moselle', ''],
+        'mosel': [49.950, 7.050, 'Allemagne', 'Moselle', ''],
+        'rheingau': [50.000, 8.000, 'Allemagne', 'Rheingau', ''],
+        'pfalz': [49.350, 8.150, 'Allemagne', 'Palatinat', ''],
+        'autriche': [48.350, 15.450, 'Autriche', 'Basse-Autriche', ''],
+        'wachau': [48.367, 15.420, 'Autriche', 'Basse-Autriche', 'Wachau'],
+        'suisse': [46.480, 6.720, 'Suisse', 'Vaud', 'Lavaux'],
+        'valais': [46.230, 7.360, 'Suisse', 'Valais', ''],
+        'grèce': [36.400, 25.430, 'Grèce', 'Santorin', ''],
+        'santorin': [36.393, 25.461, 'Grèce', 'Santorin', ''],
+        'hongrie': [48.120, 21.410, 'Hongrie', 'Tokaj', ''],
+        'tokaj': [48.120, 21.410, 'Hongrie', 'Tokaj', ''],
+        'géorgie': [41.900, 45.500, 'Géorgie', 'Kakhétie', ''],
+        'royaume-uni': [51.050, -0.300, 'Royaume-Uni', 'Sussex', ''],
+        'croatie': [45.250, 13.750, 'Croatie', 'Istrie', ''],
+        'slovénie': [45.980, 13.550, 'Slovénie', 'Goriška Brda', ''],
+        /* Monde */
+        'états-unis': [38.500, -122.470, 'États-Unis', 'Californie', 'Napa Valley'],
+        'napa valley': [38.502, -122.470, 'États-Unis', 'Californie', 'Napa Valley'],
+        'sonoma': [38.440, -122.714, 'États-Unis', 'Californie', 'Sonoma'],
+        'oregon': [45.200, -123.100, 'États-Unis', 'Oregon', 'Willamette Valley'],
+        'argentine': [-33.000, -68.900, 'Argentine', 'Mendoza', ''],
+        'mendoza': [-33.000, -68.900, 'Argentine', 'Mendoza', 'Vallée d\'Uco'],
+        'chili': [-33.700, -70.700, 'Chili', 'Vallée Centrale', 'Maipo'],
+        'maipo': [-33.650, -70.650, 'Chili', 'Vallée Centrale', 'Maipo'],
+        'colchagua': [-34.630, -71.360, 'Chili', 'Vallée Centrale', 'Colchagua'],
+        'australie': [-34.550, 138.950, 'Australie', 'Australie-Méridionale', 'Barossa Valley'],
+        'barossa': [-34.550, 138.950, 'Australie', 'Australie-Méridionale', 'Barossa Valley'],
+        'margaret river': [-33.950, 115.070, 'Australie', 'Australie-Occidentale', ''],
+        'nouvelle-zélande': [-41.510, 173.950, 'Nouvelle-Zélande', 'Marlborough', ''],
+        'marlborough': [-41.513, 173.961, 'Nouvelle-Zélande', 'Marlborough', ''],
+        'central otago': [-45.030, 169.200, 'Nouvelle-Zélande', 'Central Otago', ''],
+        'afrique du sud': [-33.930, 18.860, 'Afrique du Sud', 'Cap-Occidental', 'Stellenbosch'],
+        'stellenbosch': [-33.932, 18.860, 'Afrique du Sud', 'Cap-Occidental', 'Stellenbosch'],
+        'canada': [43.150, -79.100, 'Canada', 'Ontario', 'Niagara'],
+        'liban': [33.850, 35.900, 'Liban', 'Vallée de la Bekaa', ''],
+        'japon': [35.660, 138.570, 'Japon', 'Yamanashi', ''],
+        'maroc': [33.890, -5.550, 'Maroc', 'Meknès', ''],
+        'uruguay': [-34.700, -56.100, 'Uruguay', 'Canelones', '']
+      };
+
+      const SHELVES = [
+        { id: 1, name: 'Clayette 1 · Haut (5 pl.)', zone: 'c1', tip: 'Rouges prêts à boire / service', rows: [['E-C1-1', 'E-C1-2', 'E-C1-3', 'E-C1-4', 'E-C1-5']] },
+        { id: 2, name: 'Clayette 2 · Milieu-Haut (9 pl.)', zone: 'c2', tip: 'Rouges de garde moyenne', rows: [['E-C2-6', 'E-C2-7', 'E-C2-8', 'E-C2-9'], ['E-C2-1', 'E-C2-2', 'E-C2-3', 'E-C2-4', 'E-C2-5']] },
+        { id: 3, name: 'Clayette 3 · Milieu-Bas (9 pl.)', zone: 'c3', tip: 'Grands rouges de garde', rows: [['E-C3-6', 'E-C3-7', 'E-C3-8', 'E-C3-9'], ['E-C3-1', 'E-C3-2', 'E-C3-3', 'E-C3-4', 'E-C3-5']] },
+        { id: 4, name: 'Clayette 4 · Bas clayette (5 pl.)', zone: 'c4', tip: 'Rouges de longue garde', rows: [['E-C4-1', 'E-C4-2', 'E-C4-3', 'E-C4-4', 'E-C4-5']] },
+        { id: 5, name: 'Zone 5 · Basse couchée (8 pl.)', zone: 'z5', tip: 'Blancs, Rosés, Mousseux & Champagne', rows: [['E-Z5-5', 'E-Z5-6', 'E-Z5-7', 'E-Z5-8'], ['E-Z5-1', 'E-Z5-2', 'E-Z5-3', 'E-Z5-4']] }
+      ];
+      const ALL_ECV = [];
+      SHELVES.forEach(s => s.rows.forEach(r => r.forEach(c => ALL_ECV.push(c))));
+
+      const AMB_SLOTS = [
+        { code: 'A-H1', label: 'Haut 1', x: 36, y: 15 }, { code: 'A-H2', label: 'Haut 2', x: 64, y: 15 }, { code: 'A-H3', label: 'Haut 3', x: 50, y: 31 },
+        { code: 'A-G1', label: 'Gauche 1', x: 15, y: 36 }, { code: 'A-G2', label: 'Gauche 2', x: 31, y: 50 }, { code: 'A-G3', label: 'Gauche 3', x: 15, y: 64 },
+        { code: 'A-D1', label: 'Droite 1', x: 85, y: 36 }, { code: 'A-D2', label: 'Droite 2', x: 69, y: 50 }, { code: 'A-D3', label: 'Droite 3', x: 85, y: 64 },
+        { code: 'A-B1', label: 'Bas 1', x: 35, y: 85 }, { code: 'A-B2', label: 'Bas 2', x: 50, y: 71 }, { code: 'A-B3', label: 'Bas 3', x: 65, y: 85 }
+      ];
+
+      /* Safe Storage & IndexedDB */
+      const memStore = {};
+      const safeStorage = {
+        get(k) { try { return window.localStorage.getItem(k); } catch (e) { return memStore[k] || null; } },
+        set(k, v) { try { window.localStorage.setItem(k, String(v)); } catch (e) { memStore[k] = String(v); } },
+        del(k) { try { window.localStorage.removeItem(k); } catch (e) { delete memStore[k]; } }
+      };
+
+      const memHD = new Map();
+      const safeIDB = {
+        db: null,
+        open() {
+          return new Promise(res => {
+            if (this.db) return res(this.db);
+            try {
+              if (!window.indexedDB) return res(null);
+              const req = window.indexedDB.open('ma_cave_hd_photos_db', 1);
+              req.onupgradeneeded = e => { try { if (!e.target.result.objectStoreNames.contains('photos')) e.target.result.createObjectStore('photos'); } catch (err) {} };
+              req.onsuccess = e => { this.db = e.target.result; res(this.db); };
+              req.onerror = () => res(null);
+            } catch (e) { res(null); }
+          });
+        },
+        async set(id, data) {
+          memHD.set(id, data);
+          const db = await this.open(); if (!db) return;
+          return new Promise(res => { try { const tx = db.transaction('photos', 'readwrite'); tx.objectStore('photos').put(data, id); tx.oncomplete = () => res(); tx.onerror = () => res(); } catch (e) { res(); } });
+        },
+        async get(id) {
+          if (memHD.has(id)) return memHD.get(id);
+          const db = await this.open(); if (!db) return null;
+          return new Promise(res => { try { const tx = db.transaction('photos', 'readonly'); const r = tx.objectStore('photos').get(id); r.onsuccess = () => res(r.result || null); r.onerror = () => res(null); } catch (e) { res(null); } });
+        },
+        async del(id) {
+          memHD.delete(id);
+          const db = await this.open(); if (!db) return;
+          return new Promise(res => { try { const tx = db.transaction('photos', 'readwrite'); tx.objectStore('photos').delete(id); tx.oncomplete = () => res(); tx.onerror = () => res(); } catch (e) { res(); } });
+        },
+        async clearAll() {
+          memHD.clear();
+          const db = await this.open(); if (!db) return;
+          return new Promise(res => { try { const tx = db.transaction('photos', 'readwrite'); tx.objectStore('photos').clear(); tx.oncomplete = () => res(); tx.onerror = () => res(); } catch (e) { res(); } });
+        },
+        async getAll() {
+          const out = {}; memHD.forEach((v, k) => { out[k] = v; });
+          const db = await this.open(); if (!db) return out;
+          return new Promise(res => {
+            try {
+              const tx = db.transaction('photos', 'readonly');
+              const r = tx.objectStore('photos').openCursor();
+              r.onsuccess = e => { const c = e.target.result; if (c) { out[c.key] = c.value; c.continue(); } else res(out); };
+              r.onerror = () => res(out);
+            } catch (e) { res(out); }
+          });
+        }
+      };
+
+      /* App State */
+      let state = { temp: 14, bottles: [] };
+      let viewMode = 'essentiel_b';
+      let mapTab = 'france';
+      const filters = { type: '', cave: 'all', zone: '', country: '', region: '', appellation: '', terroir: '', grape: '', maturity: '', q: '' };
+      let mapPin = null;
+      let atlasScale = 1, atlasX = 0, atlasY = 0;
+      let lbScale = 1, lbX = 0, lbY = 0;
+      let fThumb = null, fHD = null, fAI = null, fIsNV = false;
+      let confirmKey = null;
+      let activeModel = null, prefModel = 'auto', discoveredModels = [];
+      let pwaPrompt = null;
+      let tipTheme = 'auto', tipHistory = [], tipIdx = -1;
+
+      const TIP_THEMES = [
+        { id: 'auto', label: '🎲 Auto / Surprise' },
+        { id: 'move', label: '📦 Déplacer & Optimiser' },
+        { id: 'maturity', label: '⏳ Maturité & Rotation' },
+        { id: 'balance', label: '⚖️ Équilibre & Idées' },
+        { id: 'service', label: '🍽️ Service & Accords' }
+      ];
+
+      /* Helpers */
+      const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      const getType = c => WINE_TYPES[c] || WINE_TYPES.rouge;
+      const isNV = b => (b && typeof b === 'object' ? (b.isNV || b.isNonVintage || !b.vintage || String(b.vintage).toUpperCase() === 'NM') : (!b || String(b).toUpperCase() === 'NM'));
+      const fmtV = b => isNV(b) ? 'NM' : String(typeof b === 'object' ? b.vintage : b);
+      const fmtVShort = b => isNV(b) ? 'NM' : String(typeof b === 'object' ? b.vintage : b).slice(-2);
+      const num = v => { const n = Number(v); return isFinite(n) && n >= 0 ? n : 0; };
+      const fmtEur = v => { const n = Number(v) || 0; return (Math.round(n * 10) % 10 === 0 ? Math.round(n) : n.toFixed(1)) + ' €'; };
+      const splitGrapes = str => String(str || '').split(/[,;/]+/).map(s => s.trim()).filter(Boolean);
+
+      function inferContinentZone(country) {
+        const c = String(country || '').trim().toLowerCase();
+        if (!c || c === 'france') return 'france';
+        if (EUROPE_COUNTRIES.includes(c)) return 'europe';
+        return 'monde';
+      }
+
+      function lookupGeo(appellation, region, country, subRegion) {
+        const keys = [appellation, subRegion, region, country].map(s => String(s || '').trim().toLowerCase()).filter(Boolean);
+        for (const k of keys) {
+          if (GEO_DICT[k]) return { lat: GEO_DICT[k][0], lng: GEO_DICT[k][1], country: GEO_DICT[k][2], region: GEO_DICT[k][3], subRegion: GEO_DICT[k][4] };
+          for (const dk in GEO_DICT) {
+            if (k.includes(dk) || dk.includes(k)) return { lat: GEO_DICT[dk][0], lng: GEO_DICT[dk][1], country: GEO_DICT[dk][2], region: GEO_DICT[dk][3], subRegion: GEO_DICT[dk][4] };
+          }
+        }
+        return { lat: 46.2, lng: 2.2, country: country || 'France', region: region || '', subRegion: subRegion || '' };
+      }
+
+      function getMaturity(b) {
+        if (isNV(b)) return 'apogee';
+        const df = Number(b.drinkFrom || b.peakStart) || YEAR;
+        const dt = Number(b.drinkTo || b.peakEnd) || (YEAR + 5);
+        const pk = Number(b.peakYear) || Math.round((df + dt) / 2);
+        if (YEAR > dt || YEAR === dt) return 'urgent';
+        if (YEAR >= pk - 1 && YEAR <= pk + 1) return 'apogee';
+        if (YEAR >= df && YEAR < dt) return 'ready';
+        return 'keep';
+      }
+
+      function calcFin(b) {
+        const buy = num(b.purchasePrice), obs = num(b.observedPrice), val = num(b.currentValuation);
+        const gain = val - buy, gainPct = buy > 0 ? Math.round((gain / buy) * 100) : 0;
+        const save = obs > 0 && buy > 0 ? (obs - buy) : 0;
+        return { buy, obs, val, gain, gainPct, save };
+      }
+
+      function matchesFilters(b, includeCaveAndQ) {
+        if (filters.type && b.type !== filters.type) return false;
+        if (filters.zone && b.continentZone !== filters.zone) return false;
+        if (filters.country && (b.country || '') !== filters.country) return false;
+        if (filters.region && (b.region || '') !== filters.region) return false;
+        if (filters.appellation && (b.appellation || '') !== filters.appellation) return false;
+        if (filters.terroir && (b.terroir || '') !== filters.terroir) return false;
+        if (filters.grape && !splitGrapes(b.grapes).some(g => g.toLowerCase() === filters.grape.toLowerCase())) return false;
+        if (includeCaveAndQ) {
+          if (filters.cave !== 'all' && b.caveId !== filters.cave) return false;
+          if (filters.maturity && getMaturity(b) !== filters.maturity) return false;
+          if (filters.q) {
+            const hay = [b.domain, b.country, b.region, b.appellation, b.subRegion, b.terroir, b.grapes, fmtV(b), b.notes, b.slot].join(' ').toLowerCase();
+            if (!hay.includes(filters.q)) return false;
+          }
+        }
+        return true;
+      }
+
+      function activeFilterCount(includeAll) {
+        let c = 0;
+        if (filters.type) c++; if (filters.zone) c++; if (filters.country) c++;
+        if (filters.region) c++; if (filters.appellation) c++; if (filters.terroir) c++; if (filters.grape) c++;
+        if (includeAll) { if (filters.cave !== 'all') c++; if (filters.maturity) c++; if (filters.q) c++; }
+        return c;
+      }
+
+      function toast(msg) {
+        const el = document.getElementById('toast'); if (!el) return;
+        el.textContent = msg; el.classList.add('show');
+        clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2800);
+      }
+
+      function saveState() { try { safeStorage.set(STORE_KEY, JSON.stringify(state)); } catch (e) {} }
+
+      /* Smart Slot Assignment */
+      function autoAssignSlot(type, bottle, prefCave, excludeId) {
+        const usedE = new Set(state.bottles.filter(x => x.id !== excludeId && x.caveId === 'essentiel_b').map(x => x.slot));
+        const usedA = new Set(state.bottles.filter(x => x.id !== excludeId && x.caveId === 'ambiant').map(x => x.slot));
+        const pickE = zones => {
+          for (const z of zones) {
+            for (const s of SHELVES.filter(sh => sh.zone === z)) {
+              for (const r of s.rows) {
+                for (const c of r) if (!usedE.has(c)) return { caveId: 'essentiel_b', slot: c };
+              }
+            }
+          }
+          return null;
+        };
+        const pickA = () => { for (const s of AMB_SLOTS) if (!usedA.has(s.code)) return { caveId: 'ambiant', slot: s.code }; return null; };
+
+        if (FRESH_TYPES.includes(type)) {
+          if (prefCave === 'ambiant') return pickA() || pickE(['z5', 'c1', 'c2', 'c3', 'c4']);
+          return pickE(['z5']) || pickA() || pickE(['c1', 'c2', 'c3', 'c4']);
+        }
+        if (prefCave === 'ambiant') return pickA() || pickE(['c1', 'c2', 'c3', 'c4']);
+        const dt = bottle && !isNV(bottle) ? (Number(bottle.drinkTo || bottle.peakEnd) || YEAR + 5) : YEAR + 2;
+        const yearsLeft = dt - YEAR;
+        let order = ['c1', 'c2', 'c3', 'c4'];
+        if (yearsLeft >= 8) order = ['c4', 'c3', 'c2', 'c1'];
+        else if (yearsLeft >= 4) order = ['c3', 'c2', 'c4', 'c1'];
+        else if (yearsLeft >= 2) order = ['c2', 'c1', 'c3', 'c4'];
+        return pickE(order) || pickA();
+      }
+
+      /* Migration non destructive depuis anciennes clés */
+      const LEGACY_ORIG_MAP = {
+        bordeaux_rg: ['France', 'Bordeaux', 'Rive Gauche', 45.16, -0.74],
+        bordeaux_rd: ['France', 'Bordeaux', 'Rive Droite', 44.91, -0.18],
+        bordeaux: ['France', 'Bordeaux', '', 44.84, -0.58],
+        bourgogne: ['France', 'Bourgogne', '', 47.05, 4.84],
+        champagne: ['France', 'Champagne', '', 49.05, 3.95],
+        rhone: ['France', 'Vallée du Rhône', '', 44.55, 4.82],
+        loire: ['France', 'Vallée de la Loire', '', 47.35, 0.65],
+        alsace: ['France', 'Alsace', '', 48.15, 7.32],
+        languedoc: ['France', 'Languedoc-Roussillon', '', 43.55, 3.45],
+        provence: ['France', 'Provence', '', 43.45, 6.15],
+        beaujolais: ['France', 'Beaujolais', '', 46.15, 4.68],
+        sudouest: ['France', 'Sud-Ouest', '', 44.05, 0.85],
+        jura: ['France', 'Jura', '', 46.85, 5.75],
+        savoie: ['France', 'Savoie', '', 45.55, 6.00],
+        corse: ['France', 'Corse', '', 42.15, 9.10]
+      };
+
+      function loadState() {
+        let raw = safeStorage.get(STORE_KEY);
+        if (!raw) { for (const k of LEGACY_KEYS) { raw = safeStorage.get(k); if (raw) break; } }
+        if (raw) {
+          try {
+            const p = JSON.parse(raw);
+            if (p && Array.isArray(p.bottles)) {
+              state.temp = Math.min(18, Math.max(12, Number(p.temp) || 14));
+              state.bottles = [];
+              p.bottles.forEach((o, i) => {
+                if (!o) return;
+                let slot = String(o.slot || '').replace(/^A-M/, 'A-D');
+                const leg = LEGACY_ORIG_MAP[o.origin || o.region];
+                const country = o.country || (leg ? leg[0] : 'France');
+                const region = o.region && !LEGACY_ORIG_MAP[o.region] ? o.region : (leg ? leg[1] : (o.region || ''));
+                const subRegion = o.subRegion || (leg ? leg[2] : '');
+                const geo = (o.lat != null && o.lng != null && isFinite(Number(o.lat))) ? { lat: Number(o.lat), lng: Number(o.lng) } : (leg ? { lat: leg[3], lng: leg[4] } : lookupGeo(o.appellation, region, country, subRegion));
+                const legacyPrice = num(o.price != null ? o.price : o.marketPrice);
+                const buy = o.purchasePrice != null ? num(o.purchasePrice) : legacyPrice;
+                const obs = o.observedPrice != null ? num(o.observedPrice) : legacyPrice;
+                const val = o.currentValuation != null ? num(o.currentValuation) : num(o.estimatedValue != null ? o.estimatedValue : (obs || buy));
+                const df = Number(o.drinkFrom || o.peakStart) || YEAR;
+                const dt = Number(o.drinkTo || o.peakEnd) || YEAR + 5;
+                const b = {
+                  id: o.id || ('b_' + i + '_' + Date.now()),
+                  caveId: o.caveId === 'ambiant' ? 'ambiant' : 'essentiel_b',
+                  slot,
+                  type: WINE_TYPES[o.type] ? o.type : 'rouge',
+                  domain: String(o.domain || o.name || 'Domaine'),
+                  continentZone: o.continentZone || inferContinentZone(country),
+                  country: String(country),
+                  region: String(region),
+                  appellation: String(o.appellation || 'Vin'),
+                  subRegion: String(subRegion),
+                  terroir: String(o.terroir || ''),
+                  grapes: String(o.grapes || ''),
+                  lat: geo.lat,
+                  lng: geo.lng,
+                  isNV: isNV(o),
+                  vintage: isNV(o) ? 'NM' : Number(o.vintage),
+                  purchasePrice: buy,
+                  observedPrice: obs,
+                  currentValuation: val,
+                  drinkFrom: df,
+                  peakYear: Number(o.peakYear) || Math.round((df + dt) / 2),
+                  drinkTo: dt,
+                  decantMin: Number(o.decantMin) || 30,
+                  serveTemp: String(o.serveTemp || getType(o.type).serve),
+                  abv: o.abv != null && o.abv !== '' ? Number(o.abv) : null,
+                  internalScore: o.internalScore ? Number(o.internalScore) : null,
+                  consumerRating: o.consumerRating != null && o.consumerRating !== '' ? Number(o.consumerRating) : null,
+                  consumerSummary: String(o.consumerSummary || ''),
+                  consumerSource: String(o.consumerSource || ''),
+                  notes: String(o.notes || ''),
+                  photoThumb: o.photoThumb || null
+                };
+                const validSlot = b.caveId === 'ambiant' ? AMB_SLOTS.some(s => s.code === b.slot) : ALL_ECV.includes(b.slot);
+                if (!validSlot || state.bottles.some(x => x.caveId === b.caveId && x.slot === b.slot)) {
+                  const a = autoAssignSlot(b.type, b, b.caveId, b.id);
+                  if (!a) return;
+                  b.caveId = a.caveId; b.slot = a.slot;
+                }
+                state.bottles.push(b);
+              });
+              saveState();
+              return;
+            }
+          } catch (e) {}
+        }
+        state = { temp: 14, bottles: [] };
+        saveState();
+      }
+
+      /* Populate Datalists & Filter Selects */
+      function populateDatalists(filterCountry) {
+        const cLow = String(filterCountry || '').trim().toLowerCase();
+        const regions = new Set(), apps = new Set();
+        for (const k in GEO_DICT) {
+          const g = GEO_DICT[k];
+          if (!cLow || g[2].toLowerCase() === cLow) {
+            if (g[3]) regions.add(g[3]);
+            apps.add(k.charAt(0).toUpperCase() + k.slice(1));
+          }
+        }
+        state.bottles.forEach(b => { if (b.region) regions.add(b.region); if (b.appellation) apps.add(b.appellation); });
+        const fill = (id, arr) => { const el = document.getElementById(id); if (el) el.innerHTML = Array.from(arr).sort((a, b) => a.localeCompare(b)).map(v => '<option value="' + esc(v) + '"></option>').join(''); };
+        fill('dl-countries', WORLD_COUNTRIES);
+        fill('dl-regions', regions);
+        fill('dl-appellations', apps);
+        fill('dl-subregions', SUBREGION_SUGGESTIONS);
+        fill('dl-terroirs', TERROIR_SUGGESTIONS);
+        fill('dl-grapes', GRAPE_SUGGESTIONS);
+      }
+
+      function populateFilterSelects() {
+        const countries = Array.from(new Set(state.bottles.map(b => b.country).filter(Boolean))).sort((a, b) => a.localeCompare(b));
+        const regions = Array.from(new Set(state.bottles.map(b => b.region).filter(Boolean))).sort((a, b) => a.localeCompare(b));
+        const apps = Array.from(new Set(state.bottles.map(b => b.appellation).filter(Boolean))).sort((a, b) => a.localeCompare(b));
+        const terroirs = Array.from(new Set(state.bottles.map(b => b.terroir).filter(Boolean))).sort((a, b) => a.localeCompare(b));
+        const grapesSet = new Set(); state.bottles.forEach(b => splitGrapes(b.grapes).forEach(g => grapesSet.add(g)));
+        const grapes = Array.from(grapesSet).sort((a, b) => a.localeCompare(b));
+
+        const zHtml = '<option value="">🌐 Zone : Toutes</option>' +
+          '<option value="france"' + (filters.zone === 'france' ? ' selected' : '') + '>🇫🇷 France</option>' +
+          '<option value="europe"' + (filters.zone === 'europe' ? ' selected' : '') + '>🇪🇺 Europe (hors FR)</option>' +
+          '<option value="monde"' + (filters.zone === 'monde' ? ' selected' : '') + '>🌍 Monde</option>';
+        const mk = (lbl, arr, cur) => '<option value="">' + lbl + '</option>' + arr.map(v => '<option value="' + esc(v) + '"' + (cur === v ? ' selected' : '') + '>' + esc(v) + '</option>').join('');
+        const cHtml = mk('🏳️ Pays : Tous', countries, filters.country);
+        const rHtml = mk('🗺️ Région : Toutes', regions, filters.region);
+        const aHtml = mk('🏷️ Appellation : Toutes', apps, filters.appellation);
+        const tHtml = mk('🪨 Terroir : Tous', terroirs, filters.terroir);
+        const gHtml = mk('🍇 Cépage : Tous', grapes, filters.grape);
+
+        ['stock-f-zone', 'cave-f-zone'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = zHtml; });
+        ['stock-f-country', 'cave-f-country', 'map-f-country'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = cHtml; });
+        ['stock-f-region', 'cave-f-region', 'map-f-region'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = rHtml; });
+        ['stock-f-app', 'cave-f-app', 'map-f-app'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = aHtml; });
+        ['stock-f-terroir', 'cave-f-terroir'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = tHtml; });
+        ['stock-f-grape', 'cave-f-grape', 'map-f-grape'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = gHtml; });
+        const matEl = document.getElementById('stock-f-mat'); if (matEl) matEl.value = filters.maturity;
+      }
+
+      function starsSVG(val) {
+        const v = Math.max(0, Math.min(5, Number(val) || 0));
+        let h = '<span class="stars">';
+        for (let i = 1; i <= 5; i++) h += '<svg width="15" height="15" viewBox="0 0 24 24" fill="' + (v >= i - 0.3 ? '#f59e0b' : '#3f3a36') + '"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>';
+        return h + '</span>';
+      }
+
+      function shortCode(b) {
+        const s = (b.country || 'FR').slice(0, 3).toUpperCase();
+        return s;
+      }
+
+      function bottleSVG(b) {
+        const t = getType(b.type);
+        return '<svg viewBox="0 0 120 160" style="width:100%;height:100%;display:block;"><rect width="120" height="160" fill="#170c10"/><rect x="52" y="14" width="16" height="22" rx="3" fill="' + t.color + '"/><path d="M52 34 L68 34 L76 58 L76 142 C76 147 72 150 67 150 L53 150 C48 150 44 147 44 142 L44 58 Z" fill="#1d0d11" stroke="' + t.color + '" stroke-width="1.3"/><rect x="47" y="72" width="26" height="44" rx="2" fill="#f5efe6"/><text x="60" y="91" text-anchor="middle" font-size="6.5" font-weight="900" fill="#7f1d1d">' + esc(shortCode(b)) + '</text><text x="60" y="104" text-anchor="middle" font-size="8" font-weight="800" fill="#1c1917">' + esc(fmtV(b)) + '</text></svg>';
+      }
+
+      function photoFrame(b) {
+        const inn = b.photoThumb ? '<img src="' + b.photoThumb + '" alt="' + esc(b.domain) + '" />' : bottleSVG(b);
+        return '<div class="photo-frame" data-act="open-lb" data-id="' + esc(b.id || 'form') + '"><div class="photo-frame-in">' + inn + '<div class="photo-cart"><span>' + esc(fmtV(b)) + '</span><span>' + esc(shortCode(b)) + '</span></div></div></div>';
+      }
+
+      function typeChipsHtml(list) {
+        const cnt = { rouge: 0, blanc: 0, rose: 0, mousseux: 0, champagne: 0 };
+        list.forEach(b => { cnt[b.type] = (cnt[b.type] || 0) + 1; });
+        let h = '<button type="button" class="chip' + (!filters.type ? ' active' : '') + '" data-act="set-type" data-val="">Tous (' + list.length + ')</button>';
+        Object.values(WINE_TYPES).forEach(t => {
+          h += '<button type="button" class="chip' + (filters.type === t.code ? ' active' : '') + '" data-act="set-type" data-val="' + t.code + '"><span class="dot" style="background:' + t.color + '"></span>' + t.icon + ' ' + t.label + ' (' + cnt[t.code] + ')</button>';
+        });
+        return h;
+      }
+
+      /* TAB 1: CAVES */
+      function renderCave() {
+        const ecv = state.bottles.filter(b => b.caveId === 'essentiel_b');
+        const amb = state.bottles.filter(b => b.caveId === 'ambiant');
+        document.getElementById('hdr-count').textContent = state.bottles.length + ' / 48 btl';
+        document.getElementById('cnt-ecv').textContent = '(' + ecv.length + '/36)';
+        document.getElementById('cnt-amb').textContent = '(' + amb.length + '/12)';
+        document.getElementById('cnt-both').textContent = '(' + state.bottles.length + '/48)';
+        document.getElementById('amb-badge').textContent = amb.length + ' / 12';
+        document.getElementById('led-temp').textContent = state.temp + '°C';
+
+        ['essentiel_b', 'ambiant', 'both'].forEach(m => document.getElementById('sw-' + m).classList.toggle('active', viewMode === m));
+        document.getElementById('shrine-ecv').style.display = (viewMode === 'essentiel_b' || viewMode === 'both') ? 'block' : 'none';
+        document.getElementById('shrine-amb').style.display = (viewMode === 'ambiant' || viewMode === 'both') ? 'block' : 'none';
+        document.getElementById('cave-type-chips').innerHTML = typeChipsHtml(state.bottles);
+
+        const fc = activeFilterCount(false);
+        const matched = state.bottles.filter(b => matchesFilters(b, false)).length;
+        document.getElementById('cave-filter-summary').innerHTML = fc > 0
+          ? '<div class="filter-bar-mini" style="margin:7px 0 0;"><span>🎯 <strong>' + matched + '</strong> bouteille(s) surlignée(s) (' + fc + ' filtre' + (fc > 1 ? 's' : '') + ')</span><button type="button" class="btn btn-sm" data-act="reset-filters">↺ Réinitialiser</button></div>'
+          : '';
+
+        const byE = {}; ecv.forEach(b => { byE[b.slot] = b; });
+        let hE = '';
+        SHELVES.forEach(s => {
+          if (s.id < 5) {
+            hE += '<div class="shelf-block"><div class="shelf-meta"><span>' + esc(s.name) + '</span><span>' + esc(s.tip) + '</span></div>';
+            s.rows.forEach(r => {
+              hE += '<div class="slot-row ' + (r.length === 4 ? 'r4' : 'r5') + '">';
+              r.forEach(c => {
+                const b = byE[c];
+                if (b) {
+                  const t = getType(b.type), dim = fc > 0 && !matchesFilters(b, false);
+                  hE += '<button type="button" class="slot-btn' + (dim ? ' dimmed' : '') + '" data-act="detail" data-id="' + esc(b.id) + '"><div class="cap filled' + (t.ring ? ' champ-ring' : '') + '" style="background:' + t.color + ';border-color:' + t.color + ';color:' + t.text + ';">' + esc(fmtVShort(b)) + '</div><span class="slot-lbl">' + esc(b.appellation.slice(0, 7)) + '</span></button>';
+                } else {
+                  hE += '<button type="button" class="slot-btn" data-act="add-slot" data-cave="essentiel_b" data-slot="' + c + '"><div class="cap">+</div></button>';
+                }
+              });
+              hE += '</div>';
+            });
+            hE += '<div class="wood-plank"></div></div>';
+          } else {
+            const hBtn = c => {
+              const b = byE[c];
+              if (b) {
+                const t = getType(b.type), dim = fc > 0 && !matchesFilters(b, false);
+                return '<button type="button" class="h-slot filled' + (dim ? ' dimmed' : '') + '" data-act="detail" data-id="' + esc(b.id) + '"><span class="h-neck" style="background:' + t.color + '"></span><div class="h-info"><div class="h-app">' + esc(b.appellation) + ' ' + esc(fmtV(b)) + '</div><div class="h-dom">' + esc(b.domain) + '</div></div></button>';
+              }
+              return '<button type="button" class="h-slot" data-act="add-slot" data-cave="essentiel_b" data-slot="' + c + '">＋ ' + c + '</button>';
+            };
+            hE += '<div class="zone5"><div class="shelf-meta"><span>' + esc(s.name) + '</span><span style="color:var(--gold-l);">' + esc(s.tip) + '</span></div>' +
+              '<div class="zone5-grid" style="margin-bottom:5px;">' + s.rows[0].map(hBtn).join('') + '</div>' +
+              '<div class="wood-plank" style="margin-bottom:5px;"></div>' +
+              '<div class="zone5-grid">' + s.rows[1].map(hBtn).join('') + '</div></div>';
+          }
+        });
+        document.getElementById('ecv-shelves').innerHTML = hE;
+
+        const byA = {}; amb.forEach(b => { byA[b.slot] = b; });
+        document.getElementById('amb-slots').innerHTML = AMB_SLOTS.map(s => {
+          const b = byA[s.code], pos = 'left:' + s.x + '%;top:' + s.y + '%;';
+          if (b) {
+            const t = getType(b.type), dim = fc > 0 && !matchesFilters(b, false);
+            return '<button type="button" class="slot-btn amb-slot' + (dim ? ' dimmed' : '') + '" style="' + pos + '" data-act="detail" data-id="' + esc(b.id) + '"><div class="cap filled' + (t.ring ? ' champ-ring' : '') + '" style="background:' + t.color + ';border-color:' + t.color + ';color:' + t.text + ';">' + esc(fmtVShort(b)) + '</div><span class="slot-lbl">' + esc(b.appellation.slice(0, 7)) + '</span></button>';
+          }
+          return '<button type="button" class="slot-btn amb-slot" style="' + pos + '" data-act="add-slot" data-cave="ambiant" data-slot="' + s.code + '"><div class="cap">+</div></button>';
+        }).join('');
+
+        document.getElementById('cave-empty').innerHTML = state.bottles.length === 0
+          ? '<div class="empty-box"><div style="font-weight:800;color:var(--gold-l);margin-bottom:4px;">🍷 Vos 2 caves sont vides (48 places libres)</div><div class="muted" style="font-size:11.5px;margin-bottom:10px;">Touchez un emplacement <strong>+</strong>, scannez une étiquette ou utilisez l\'auto-remplissage IA.</div><div class="row" style="justify-content:center;"><button type="button" class="btn btn-gold" data-act="open-scan">📷 Scanner</button><button type="button" class="btn btn-wine" data-act="open-add">＋ Ajouter</button></div></div>'
+          : '';
+      }
+
+      /* TAB 2: STOCK */
+      function renderStock() {
+        document.getElementById('stock-type-chips').innerHTML = typeChipsHtml(state.bottles);
+        const ecvC = state.bottles.filter(b => b.caveId === 'essentiel_b').length;
+        const ambC = state.bottles.filter(b => b.caveId === 'ambiant').length;
+        document.getElementById('stock-cave-chips').innerHTML =
+          '<button type="button" class="chip' + (filters.cave === 'all' ? ' active' : '') + '" data-act="set-cave-f" data-val="all">🏠 Toutes (' + state.bottles.length + ')</button>' +
+          '<button type="button" class="chip' + (filters.cave === 'essentiel_b' ? ' active' : '') + '" data-act="set-cave-f" data-val="essentiel_b">❄️ Essentiel B (' + ecvC + ')</button>' +
+          '<button type="button" class="chip' + (filters.cave === 'ambiant' ? ' active' : '') + '" data-act="set-cave-f" data-val="ambiant">🪵 Casier Ambiant (' + ambC + ')</button>';
+
+        const sb = document.getElementById('stock-sort').value;
+        const list = state.bottles.filter(b => matchesFilters(b, true));
+        list.sort((a, b) => {
+          const fa = calcFin(a), fb = calcFin(b);
+          if (sb === 'val_desc') return fb.val - fa.val;
+          if (sb === 'val_asc') return fa.val - fb.val;
+          if (sb === 'buy_desc') return fb.buy - fa.buy;
+          if (sb === 'obs_desc') return fb.obs - fa.obs;
+          if (sb === 'gain_desc') return fb.gain - fa.gain;
+          if (sb === 'consumer') return (b.consumerRating || -1) - (a.consumerRating || -1);
+          if (sb === 'name') return a.domain.localeCompare(b.domain);
+          if (sb === 'peak') return (Number(a.peakYear) || 9999) - (Number(b.peakYear) || 9999);
+          if (sb === 'vintage') {
+            if (isNV(a) && isNV(b)) return a.domain.localeCompare(b.domain);
+            if (isNV(a)) return 1; if (isNV(b)) return -1;
+            return a.vintage - b.vintage;
+          }
+          return (a.caveId + a.slot).localeCompare(b.caveId + b.slot, undefined, { numeric: true });
+        });
+
+        const fc = activeFilterCount(true);
+        const totVal = list.reduce((s, b) => s + num(b.currentValuation), 0);
+        document.getElementById('stock-subtotal').innerHTML =
+          '<div class="filter-bar-mini" style="margin-bottom:0;"><span>📦 <strong>' + list.length + '</strong> btl · Cote : <strong style="color:var(--gold-l);">' + fmtEur(totVal) + '</strong>' + (fc ? ' · ' + fc + ' filtre' + (fc > 1 ? 's' : '') : '') + '</span>' +
+          (fc ? '<button type="button" class="btn btn-sm" data-act="reset-filters">↺ Réinitialiser filtres</button>' : '') + '</div>';
+
+        const box = document.getElementById('stock-list');
+        if (!list.length) { box.innerHTML = '<div class="empty-box"><div class="muted">Aucune bouteille ne correspond à vos filtres.</div></div>'; return; }
+        box.innerHTML = list.map(b => {
+          const t = getType(b.type), fin = calcFin(b);
+          const gainPill = fin.buy > 0 || fin.val > 0
+            ? '<span class="pill ' + (fin.gain >= 0 ? 'pill-ok' : 'pill-danger') + '">' + (fin.gain >= 0 ? '+' : '') + fmtEur(fin.gain) + (fin.buy > 0 ? ' (' + (fin.gain >= 0 ? '+' : '') + fin.gainPct + '%)' : '') + '</span>'
+            : '';
+          return '<div class="stock-item"><div>' + photoFrame(b) + '</div><div style="min-width:0;cursor:pointer;" data-act="detail" data-id="' + esc(b.id) + '">' +
+            '<div class="row-between"><strong style="color:var(--gold-l);">' + esc(b.domain) + '</strong>' + gainPill + '</div>' +
+            '<div style="font-size:12px;font-weight:700;margin:2px 0;">' + esc(b.appellation) + ' · ' + esc(fmtV(b)) + '</div>' +
+            '<div class="muted" style="font-size:10.5px;">🌍 ' + esc(b.country) + (b.region ? ' · ' + esc(b.region) : '') + (b.subRegion ? ' (' + esc(b.subRegion) + ')' : '') + (b.terroir ? ' · 🪨 ' + esc(b.terroir) : '') + (b.grapes ? ' · 🍇 ' + esc(b.grapes) : '') + '</div>' +
+            '<div class="stock-prices"><span>Acheté: <strong>' + fmtEur(fin.buy) + '</strong></span><span>· Constaté: <strong>' + fmtEur(fin.obs) + '</strong></span><span>· Cote: <strong style="color:var(--gold-l);">' + fmtEur(fin.val) + '</strong></span></div>' +
+            '<div class="row" style="gap:4px;"><span class="pill" style="background:' + t.color + ';color:' + t.text + ';">' + t.icon + ' ' + t.label + '</span>' +
+            '<span class="pill ' + (b.caveId === 'ambiant' ? 'pill-amb' : 'pill-info') + '">📍 ' + esc(b.slot) + '</span>' +
+            (b.consumerRating ? '<span class="pill pill-warn">⭐ ' + Number(b.consumerRating).toFixed(1) + '/5</span>' : '') +
+            '</div></div></div>';
+        }).join('');
+      }
+
+      /* TAB 3: CARTE 3 ONGLETS (FRANCE · EUROPE · MONDE) */
+      function projFrance(lat, lng) {
+        const x = ((lng - (-5.2)) / (9.8 - (-5.2))) * 600;
+        const y = ((51.3 - lat) / (51.3 - 41.2)) * 470;
+        return { x: Math.max(15, Math.min(585, x)), y: Math.max(15, Math.min(455, y)) };
+      }
+      function projEurope(lat, lng) {
+        const x = ((lng - (-10.5)) / (47.5 - (-10.5))) * 600;
+        const y = ((60.0 - lat) / (60.0 - 34.0)) * 470;
+        return { x: Math.max(15, Math.min(585, x)), y: Math.max(15, Math.min(455, y)) };
+      }
+      function projWorld(lat, lng) {
+        const x = ((lng + 170) / 350) * 600;
+        const y = ((72 - lat) / 130) * 470;
+        return { x: Math.max(10, Math.min(590, x)), y: Math.max(10, Math.min(460, y)) };
+      }
+
+      function applyAtlas() {
+        document.getElementById('atlas-vp').style.transform = 'translate(' + atlasX + 'px,' + atlasY + 'px) scale(' + atlasScale + ')';
+        document.getElementById('atlas-zbadge').textContent = 'Zoom x' + atlasScale.toFixed(1);
+      }
+
+      function focusAtlasOn(svgX, svgY, scale) {
+        const st = document.getElementById('atlas-stage');
+        atlasScale = scale;
+        atlasX = (0.5 - svgX / 600) * st.clientWidth * scale;
+        atlasY = (0.5 - svgY / 470) * st.clientHeight * scale;
+        applyAtlas();
+      }
+
+      function renderCarte() {
+        document.getElementById('map-type-chips').innerHTML = typeChipsHtml(state.bottles);
+        const allFiltered = state.bottles.filter(b => matchesFilters(b, false));
+        const frList = allFiltered.filter(b => b.continentZone === 'france');
+        const euList = allFiltered.filter(b => b.continentZone === 'france' || b.continentZone === 'europe');
+        const wdList = allFiltered;
+
+        document.getElementById('mcnt-france').textContent = '(' + frList.length + ')';
+        document.getElementById('mcnt-europe').textContent = '(' + euList.length + ')';
+        document.getElementById('mcnt-monde').textContent = '(' + wdList.length + ')';
+        ['france', 'europe', 'monde'].forEach(t => document.getElementById('mtab-' + t).classList.toggle('active', mapTab === t));
+
+        /* Raccourcis de focus selon l'onglet actif */
+        const scBox = document.getElementById('map-shortcuts');
+        if (mapTab === 'france') {
+          scBox.innerHTML =
+            '<button type="button" class="chip active" data-act="focus-map" data-val="bdx">🔍 Zoom Bordeaux (Rives G/D)</button>' +
+            '<button type="button" class="chip" data-act="focus-map" data-val="bgn">Bourgogne</button>' +
+            '<button type="button" class="chip" data-act="focus-map" data-val="rhn">Rhône</button>' +
+            '<button type="button" class="chip" data-act="focus-map" data-val="chp">Champagne</button>' +
+            '<button type="button" class="chip" data-act="atlas-reset">⌖ Reset</button>';
+        } else if (mapTab === 'europe') {
+          scBox.innerHTML =
+            '<button type="button" class="chip" data-act="focus-map" data-val="eu_fr">🇫🇷 France</button>' +
+            '<button type="button" class="chip" data-act="focus-map" data-val="eu_it">🇮🇹 Italie</button>' +
+            '<button type="button" class="chip" data-act="focus-map" data-val="eu_es">🇪🇸 Espagne/Portugal</button>' +
+            '<button type="button" class="chip" data-act="focus-map" data-val="eu_ce">🇩🇪 Europe Centrale/Est</button>' +
+            '<button type="button" class="chip" data-act="atlas-reset">⌖ Reset</button>';
+        } else {
+          scBox.innerHTML =
+            '<button type="button" class="chip" data-act="focus-map" data-val="wd_am">🌎 Amériques</button>' +
+            '<button type="button" class="chip" data-act="focus-map" data-val="wd_eu">🇪🇺 Europe</button>' +
+            '<button type="button" class="chip" data-act="focus-map" data-val="wd_za">🇿🇦 Afrique du Sud</button>' +
+            '<button type="button" class="chip" data-act="focus-map" data-val="wd_oc">🇦🇺 Océanie</button>' +
+            '<button type="button" class="chip" data-act="atlas-reset">⌖ Reset</button>';
+        }
+
+        const list = mapTab === 'france' ? frList : (mapTab === 'europe' ? euList : wdList);
+        const proj = mapTab === 'france' ? projFrance : (mapTab === 'europe' ? projEurope : projWorld);
+
+        /* Regroupement par proximité */
+        const clusters = [];
+        list.forEach(b => {
+          const pt = proj(b.lat || 46.2, b.lng || 2.2);
+          let cl = clusters.find(c => Math.hypot(c.x - pt.x, c.y - pt.y) < 14);
+          if (!cl) {
+            cl = { id: 'cl_' + clusters.length, x: pt.x, y: pt.y, label: b.appellation || b.region || b.country, color: getType(b.type).color, bottles: [] };
+            clusters.push(cl);
+          }
+          cl.bottles.push(b);
+        });
+
+        const pins = clusters.map(c => {
+          const sel = mapPin === c.id;
+          return '<g style="cursor:pointer;" data-act="map-pin" data-val="' + c.id + '">' +
+            '<circle cx="' + c.x.toFixed(1) + '" cy="' + c.y.toFixed(1) + '" r="' + (sel ? 8.5 : 6) + '" fill="' + c.color + '" opacity="0.35"/>' +
+            '<circle cx="' + c.x.toFixed(1) + '" cy="' + c.y.toFixed(1) + '" r="4.2" fill="' + c.color + '" stroke="' + (sel ? '#f3d981' : '#fff') + '" stroke-width="1"/>' +
+            '<text x="' + c.x.toFixed(1) + '" y="' + (c.y + 1.5).toFixed(1) + '" text-anchor="middle" font-size="4.6" font-weight="900" fill="#0c0d10">' + c.bottles.length + '</text>' +
+            '</g>';
+        }).join('');
+
+        let bgSvg = '';
+        if (mapTab === 'france') {
+          bgSvg =
+            '<path d="M292 15 L368 48 L430 92 L528 118 L516 185 L478 228 L482 292 L498 358 L442 396 L378 386 L328 424 L245 415 L146 392 L154 306 L124 238 L44 185 L108 138 L194 118 L238 56 Z" fill="#1e293b" stroke="#d4af37" stroke-opacity="0.6" stroke-width="1.4"/>' +
+            '<path d="M558 395 L574 404 L570 448 L552 454 L544 422 Z" fill="#1e293b" stroke="#d4af37" stroke-opacity="0.6" stroke-width="1.2"/>' +
+            '<g fill="none" stroke="#38bdf8" stroke-linecap="round">' +
+            '<path d="M168 272 L186 296" stroke-width="2.6" stroke-opacity="0.85"/>' +
+            '<path d="M186 296 Q192 318 212 342 T264 382" stroke-width="1.5" stroke-opacity="0.75"/>' +
+            '<path d="M186 296 Q206 300 228 300 T274 292" stroke-width="1.5" stroke-opacity="0.75"/>' +
+            '<path d="M135 204 Q248 182 344 212" stroke-width="1.2" stroke-opacity="0.45"/>' +
+            '<path d="M398 195 Q404 285 398 388" stroke-width="1.3" stroke-opacity="0.45"/>' +
+            '<path d="M265 112 Q335 120 405 148" stroke-width="1.1" stroke-opacity="0.4"/>' +
+            '<path d="M510 120 L516 205" stroke-width="1.1" stroke-opacity="0.4"/>' +
+            '</g>' +
+            '<g font-family="sans-serif" font-weight="800">' +
+            '<text x="168" y="308" font-size="4.5" fill="#f3d981" text-anchor="end">Rive Gauche</text>' +
+            '<text x="168" y="314" font-size="2.7" fill="#cbd5e1" text-anchor="end">Médoc · Pauillac · Margaux · Graves</text>' +
+            '<text x="206" y="290" font-size="4.5" fill="#f3d981" text-anchor="start">Rive Droite</text>' +
+            '<text x="206" y="296" font-size="2.7" fill="#cbd5e1" text-anchor="start">St-Émilion · Pomerol · Fronsac</text>' +
+            '<text x="175" y="280" font-size="3.2" fill="#7dd3fc" transform="rotate(52 175 280)">Gironde</text>' +
+            '<text x="204" y="334" font-size="3.0" fill="#7dd3fc">Garonne</text>' +
+            '<text x="226" y="302" font-size="3.0" fill="#7dd3fc">Dordogne</text>' +
+            '</g>';
+        } else if (mapTab === 'europe') {
+          bgSvg =
+            /* Péninsule Ibérique */
+            '<path d="M15 395 L18 320 L48 310 L118 322 L126 355 L88 418 L34 422 Z" fill="#1e293b" stroke="#d4af37" stroke-opacity="0.55" stroke-width="1.2"/>' +
+            /* France */
+            '<path d="M62 212 L128 168 L188 188 L195 270 L165 315 L95 318 L68 272 Z" fill="#243247" stroke="#d4af37" stroke-opacity="0.65" stroke-width="1.3"/>' +
+            /* Royaume-Uni & Irlande */
+            '<path d="M62 155 L92 92 L122 108 L128 168 L74 175 Z" fill="#1e293b" stroke="#d4af37" stroke-opacity="0.5" stroke-width="1.1"/>' +
+            /* Allemagne, Suisse, Autriche, Hongrie */
+            '<path d="M188 188 L215 110 L278 118 L295 205 L365 215 L358 268 L285 265 L195 270 Z" fill="#1e293b" stroke="#d4af37" stroke-opacity="0.55" stroke-width="1.2"/>' +
+            /* Italie & Sicile */
+            '<path d="M195 270 L248 265 L268 318 L302 365 L288 386 L252 342 L222 308 Z" fill="#1e293b" stroke="#d4af37" stroke-opacity="0.55" stroke-width="1.2"/>' +
+            '<path d="M248 395 L282 394 L272 414 Z" fill="#1e293b" stroke="#d4af37" stroke-opacity="0.5" stroke-width="1"/>' +
+            /* Balkans & Grèce */
+            '<path d="M285 265 L378 268 L415 322 L386 418 L348 412 L332 342 L285 295 Z" fill="#1e293b" stroke="#d4af37" stroke-opacity="0.5" stroke-width="1.1"/>' +
+            /* Géorgie / Caucase */
+            '<path d="M518 292 L585 302 L580 342 L512 332 Z" fill="#1e293b" stroke="#d4af37" stroke-opacity="0.55" stroke-width="1.1"/>' +
+            '<g font-family="sans-serif" font-size="8" font-weight="800" fill="#94a3b8" opacity="0.7">' +
+            '<text x="128" y="248" text-anchor="middle">FRANCE</text><text x="64" y="368" text-anchor="middle">ESPAGNE</text>' +
+            '<text x="22" y="362" text-anchor="middle" font-size="6">PT</text><text x="250" y="325" text-anchor="middle">ITALIE</text>' +
+            '<text x="242" y="175" text-anchor="middle">ALLEMAGNE</text><text x="366" y="378" text-anchor="middle">GRÈCE</text>' +
+            '<text x="548" y="320" text-anchor="middle" font-size="7">GÉORGIE</text></g>';
+        } else {
+          bgSvg =
+            /* Ceintures viticoles 30-50 N & S */
+            '<rect x="0" y="80" width="600" height="72" fill="#d4af37" opacity="0.06"/>' +
+            '<rect x="0" y="368" width="600" height="72" fill="#d4af37" opacity="0.06"/>' +
+            '<line x1="0" y1="260" x2="600" y2="260" stroke="#38bdf8" stroke-dasharray="4 4" stroke-opacity="0.25"/>' +
+            /* Amérique du Nord */
+            '<path d="M22 65 L145 52 L175 118 L138 188 L98 202 L68 158 L35 128 Z" fill="#1e293b" stroke="#d4af37" stroke-opacity="0.5" stroke-width="1.1"/>' +
+            /* Amérique du Sud */
+            '<path d="M138 225 L195 258 L218 325 L176 445 L156 442 L152 342 L126 278 Z" fill="#1e293b" stroke="#d4af37" stroke-opacity="0.5" stroke-width="1.1"/>' +
+            /* Europe */
+            '<path d="M268 72 L365 65 L378 138 L322 152 L272 135 Z" fill="#243247" stroke="#d4af37" stroke-opacity="0.6" stroke-width="1.2"/>' +
+            /* Afrique */
+            '<path d="M268 158 L352 162 L385 228 L358 378 L316 384 L295 292 L254 225 Z" fill="#1e293b" stroke="#d4af37" stroke-opacity="0.5" stroke-width="1.1"/>' +
+            /* Asie */
+            '<path d="M365 68 L545 78 L538 188 L475 232 L412 212 L372 155 Z" fill="#1e293b" stroke="#d4af37" stroke-opacity="0.5" stroke-width="1.1"/>' +
+            /* Japon */
+            '<path d="M522 128 L538 118 L542 145 L526 154 Z" fill="#1e293b" stroke="#d4af37" stroke-opacity="0.5" stroke-width="1"/>' +
+            /* Australie */
+            '<path d="M476 312 L548 318 L554 388 L482 384 Z" fill="#1e293b" stroke="#d4af37" stroke-opacity="0.5" stroke-width="1.1"/>' +
+            /* Nouvelle-Zélande */
+            '<path d="M568 386 L584 378 L578 418 L562 414 Z" fill="#1e293b" stroke="#d4af37" stroke-opacity="0.5" stroke-width="1"/>' +
+            '<g font-family="sans-serif" font-size="7" font-weight="800" fill="#94a3b8" opacity="0.65">' +
+            '<text x="98" y="135" text-anchor="middle">AMÉRIQUE DU NORD</text><text x="175" y="335" text-anchor="middle">AMÉRIQUE DU SUD</text>' +
+            '<text x="315" y="112" text-anchor="middle">EUROPE</text><text x="325" y="265" text-anchor="middle">AFRIQUE</text>' +
+            '<text x="455" y="145" text-anchor="middle">ASIE</text><text x="515" y="355" text-anchor="middle">OCÉANIE</text></g>';
+        }
+
+        document.getElementById('atlas-vp').innerHTML = '<svg viewBox="0 0 600 470" style="width:100%;height:100%;">' + bgSvg + pins + '</svg>';
+        applyAtlas();
+
+        const selCl = mapPin ? clusters.find(c => c.id === mapPin) : null;
+        const shown = selCl ? selCl.bottles : list;
+        document.getElementById('map-sel-title').textContent = selCl ? '📍 ' + selCl.label + ' (' + shown.length + ')' : '📍 Bouteilles (' + shown.length + ')';
+        document.getElementById('map-list').innerHTML = shown.length
+          ? shown.map(b => '<div class="row-between" style="padding:7px 0;border-bottom:1px solid var(--border);cursor:pointer;" data-act="detail" data-id="' + esc(b.id) + '"><div><strong>' + esc(b.domain) + '</strong><div class="muted" style="font-size:11px;">' + esc(b.appellation) + ' · ' + esc(b.country) + ' · ' + esc(fmtV(b)) + ' · Cote ' + fmtEur(b.currentValuation) + ' · ' + esc(b.slot) + '</div></div><span class="pill" style="background:' + getType(b.type).color + ';color:' + getType(b.type).text + ';">' + getType(b.type).icon + '</span></div>').join('')
+          : '<p class="muted" style="margin:4px 0;">Aucune bouteille sur cette carte.</p>';
+      }
+
+      /* TAB 4: BILAN */
+      function renderBilan() {
+        const tot = state.bottles.length;
+        const sumBuy = state.bottles.reduce((s, b) => s + num(b.purchasePrice), 0);
+        const sumObs = state.bottles.reduce((s, b) => s + num(b.observedPrice), 0);
+        const sumVal = state.bottles.reduce((s, b) => s + num(b.currentValuation), 0);
+        const totGain = sumVal - sumBuy, totGainPct = sumBuy > 0 ? Math.round((totGain / sumBuy) * 100) : 0;
+        const totSave = state.bottles.reduce((s, b) => s + calcFin(b).save, 0);
+        const rated = state.bottles.filter(b => b.consumerRating != null);
+        const avgCr = rated.length ? (rated.reduce((s, b) => s + Number(b.consumerRating), 0) / rated.length).toFixed(1) : '—';
+
+        document.getElementById('bilan-kpis').innerHTML =
+          '<div class="kpi-box"><div class="kpi-lbl">Total investi (acheté)</div><div class="kpi-val">' + fmtEur(sumBuy) + '</div><div class="kpi-sub muted">' + tot + ' btl · ⭐ Moy ' + avgCr + '/5</div></div>' +
+          '<div class="kpi-box"><div class="kpi-lbl">Cote actuelle totale</div><div class="kpi-val">' + fmtEur(sumVal) + '</div><div class="kpi-sub muted">Moy : ' + fmtEur(tot ? sumVal / tot : 0) + ' / btl</div></div>' +
+          '<div class="kpi-box"><div class="kpi-lbl">Plus-value latente</div><div class="kpi-val" style="color:' + (totGain >= 0 ? '#4ade80' : '#f87171') + ';">' + (totGain >= 0 ? '+' : '') + fmtEur(totGain) + '</div><div class="kpi-sub" style="color:' + (totGain >= 0 ? '#bbf7d0' : '#fecaca') + ';">' + (totGain >= 0 ? '+' : '') + totGainPct + '% vs achat</div></div>' +
+          '<div class="kpi-box"><div class="kpi-lbl">Prix constatés / Économie</div><div class="kpi-val">' + fmtEur(sumObs) + '</div><div class="kpi-sub" style="color:' + (totSave >= 0 ? '#4ade80' : '#f87171') + ';">Éco achat : ' + (totSave >= 0 ? '+' : '') + fmtEur(totSave) + '</div></div>';
+
+        const topVal = state.bottles.slice().sort((a, b) => num(b.currentValuation) - num(a.currentValuation)).slice(0, 5);
+        document.getElementById('bilan-top-val').innerHTML = topVal.length
+          ? topVal.map((b, i) => '<div class="row-between" style="padding:5px 0;border-bottom:1px solid var(--border);cursor:pointer;" data-act="detail" data-id="' + esc(b.id) + '"><span><strong>#' + (i + 1) + '</strong> ' + esc(b.domain) + ' <span class="muted">(' + esc(fmtV(b)) + ')</span></span><strong style="color:var(--gold-l);">' + fmtEur(b.currentValuation) + '</strong></div>').join('')
+          : '<p class="muted" style="margin:4px 0;">Aucune bouteille enregistrée.</p>';
+
+        const topGain = state.bottles.slice().sort((a, b) => calcFin(b).gain - calcFin(a).gain).slice(0, 5);
+        document.getElementById('bilan-top-gain').innerHTML = topGain.length
+          ? topGain.map((b, i) => {
+            const f = calcFin(b);
+            return '<div class="row-between" style="padding:5px 0;border-bottom:1px solid var(--border);cursor:pointer;" data-act="detail" data-id="' + esc(b.id) + '"><span><strong>#' + (i + 1) + '</strong> ' + esc(b.domain) + ' <span class="muted">(' + fmtEur(f.buy) + ' → ' + fmtEur(f.val) + ')</span></span><span class="pill ' + (f.gain >= 0 ? 'pill-ok' : 'pill-danger') + '">' + (f.gain >= 0 ? '+' : '') + fmtEur(f.gain) + '</span></div>';
+          }).join('')
+          : '<p class="muted" style="margin:4px 0;">Aucune bouteille enregistrée.</p>';
+
+        const bar = (l, rightTxt, pct, col) => '<div class="bar-row"><div class="bar-head"><span>' + l + '</span><strong>' + rightTxt + '</strong></div><div class="bar-track"><div class="bar-fill" style="width:' + Math.min(100, Math.max(0, pct)) + '%;background:' + col + ';"></div></div></div>';
+        const ecvC = state.bottles.filter(b => b.caveId === 'essentiel_b').length;
+        const ambC = state.bottles.filter(b => b.caveId === 'ambiant').length;
+        document.getElementById('bilan-caves').innerHTML =
+          bar('❄️ Essentiel B', ecvC + ' / 36 (' + Math.round((ecvC / 36) * 100) + '%)', (ecvC / 36) * 100, '#38bdf8') +
+          bar('🪵 Casier Ambiant', ambC + ' / 12 (' + Math.round((ambC / 12) * 100) + '%)', (ambC / 12) * 100, '#c9a072');
+
+        document.getElementById('bilan-types').innerHTML = Object.values(WINE_TYPES).map(t => {
+          const list = state.bottles.filter(b => b.type === t.code);
+          const v = list.reduce((s, b) => s + num(b.currentValuation), 0);
+          return bar(t.icon + ' ' + t.label + ' (' + list.length + ')', fmtEur(v), sumVal > 0 ? (v / sumVal) * 100 : 0, t.color);
+        }).join('');
+
+        const zFr = state.bottles.filter(b => b.continentZone === 'france').length;
+        const zEu = state.bottles.filter(b => b.continentZone === 'europe').length;
+        const zWd = state.bottles.filter(b => b.continentZone === 'monde').length;
+        document.getElementById('bilan-zones').innerHTML =
+          bar('🇫🇷 France', zFr + ' btl', tot ? (zFr / tot) * 100 : 0, '#38bdf8') +
+          bar('🇪🇺 Europe (hors FR)', zEu + ' btl', tot ? (zEu / tot) * 100 : 0, '#eab308') +
+          bar('🌍 Monde', zWd + ' btl', tot ? (zWd / tot) * 100 : 0, '#f472b6');
+
+        const byReg = {};
+        state.bottles.forEach(b => {
+          const k = (b.region || b.country || 'Autre');
+          if (!byReg[k]) byReg[k] = { count: 0, val: 0 };
+          byReg[k].count++; byReg[k].val += num(b.currentValuation);
+        });
+        const regRows = Object.entries(byReg).sort((a, b) => b[1].val - a[1].val);
+        document.getElementById('bilan-origins').innerHTML = regRows.length
+          ? regRows.map(([k, d]) => bar(esc(k) + ' (' + d.count + ')', fmtEur(d.val), sumVal > 0 ? (d.val / sumVal) * 100 : 0, '#d4af37')).join('')
+          : '<p class="muted" style="margin:4px 0;">Aucune donnée.</p>';
+
+        const urgent = state.bottles.filter(b => getMaturity(b) === 'urgent');
+        document.getElementById('bilan-alerts').innerHTML = urgent.length
+          ? urgent.map(b => '<div class="row-between" style="padding:5px 0;border-bottom:1px solid var(--border);cursor:pointer;" data-act="detail" data-id="' + esc(b.id) + '"><span>🔥 <strong>' + esc(b.domain) + '</strong> (' + esc(fmtV(b)) + ') · Carafage ' + b.decantMin + ' min</span><span class="pill pill-danger">À boire en priorité</span></div>').join('')
+          : '<p class="muted" style="margin:4px 0;">Aucune alerte d\'apogée urgente.</p>';
+      }
+
+      /* TAB 6: DONNÉES */
+      function renderDonnees() {
+        const key = (safeStorage.get(API_KEY_K) || '').trim();
+        document.getElementById('api-key-in').value = key;
+        document.getElementById('api-badge').innerHTML = key ? '<span class="pill pill-ok">✅ Clé API enregistrée</span>' : '<span class="pill pill-warn">⚠️ Aucune clé configurée</span>';
+        document.getElementById('api-model-badge').innerHTML = activeModel
+          ? '<span class="pill pill-ok">⚡ Modèle actif : ' + esc(activeModel) + '</span>'
+          : '⚡ Modèle par défaut : <strong>' + esc(DEFAULT_GEMINI_MODELS[0]) + '</strong>';
+
+        const wrap = document.getElementById('api-model-wrap'), sel = document.getElementById('api-model-sel');
+        const list = discoveredModels.length ? discoveredModels : DEFAULT_GEMINI_MODELS;
+        if (discoveredModels.length || prefModel !== 'auto') {
+          wrap.style.display = 'block';
+          sel.innerHTML = '<option value="auto"' + (prefModel === 'auto' ? ' selected' : '') + '>✨ Auto (' + esc(list[0]) + ')</option>' +
+            list.map(m => '<option value="' + esc(m) + '"' + (prefModel === m ? ' selected' : '') + '>' + esc(m) + '</option>').join('');
+        } else { wrap.style.display = 'none'; }
+
+        const ecvC = state.bottles.filter(b => b.caveId === 'essentiel_b').length;
+        const ambC = state.bottles.filter(b => b.caveId === 'ambiant').length;
+        document.getElementById('btn-clr-ecv').textContent = confirmKey === 'clr:essentiel_b' ? '⚠️ Cliquer pour confirmer (Essentiel B)' : '❄️ Vider Essentiel B (' + ecvC + ' bout.)';
+        document.getElementById('btn-clr-amb').textContent = confirmKey === 'clr:ambiant' ? '⚠️ Cliquer pour confirmer (Casier Ambiant)' : '🪵 Vider Casier Ambiant (' + ambC + ' bout.)';
+        document.getElementById('btn-clr-all').textContent = confirmKey === 'clr:all' ? '⚠️ Cliquer pour confirmer (Les 2 caves)' : '⚠️ Vider les 2 caves (' + state.bottles.length + ' bout.)';
+      }
+
+      function renderAll() {
+        populateFilterSelects();
+        renderCave();
+        renderStock();
+        renderCarte();
+        renderBilan();
+        renderTipCard();
+        renderDonnees();
+      }
+
+      /* TAB 5: ENCART CONSEIL OU ASTUCE (LOCAL + GEMINI) */
+      function getFreeSlotsByZone() {
+        const usedE = new Set(state.bottles.filter(x => x.caveId === 'essentiel_b').map(x => x.slot));
+        const usedA = new Set(state.bottles.filter(x => x.caveId === 'ambiant').map(x => x.slot));
+        const zones = { c1: [], c2: [], c3: [], c4: [], z5: [], ambiant: [] };
+        SHELVES.forEach(s => s.rows.forEach(r => r.forEach(c => { if (!usedE.has(c)) zones[s.zone].push(c); })));
+        AMB_SLOTS.forEach(s => { if (!usedA.has(s.code)) zones.ambiant.push(s.code); });
+        return zones;
+      }
+
+      function isSlotFreeAndValid(slotCode) {
+        if (!slotCode) return false;
+        const isAmb = AMB_SLOTS.some(s => s.code === slotCode);
+        const isEcv = ALL_ECV.includes(slotCode);
+        if (!isAmb && !isEcv) return false;
+        const caveId = isAmb ? 'ambiant' : 'essentiel_b';
+        return !state.bottles.some(b => b.caveId === caveId && b.slot === slotCode);
+      }
+
+      function generateLocalTip(theme) {
+        const free = getFreeSlotsByZone();
+        const th = theme || tipTheme || 'auto';
+        if (!state.bottles.length) {
+          return {
+            title: 'Organisez vos 2 caves dès la première bouteille',
+            category: 'Organisation initiale',
+            source: 'Audit local',
+            summary: 'Vos 48 emplacements sont prêts : 36 dans l\'Essentiel B climatisée et 12 dans le Casier Ambiant.',
+            details: 'Placez vos Blancs, Rosés, Mousseux et Champagnes en Zone 5 (E-Z5-1 à E-Z5-8), la zone la plus fraîche. Réservez les clayettes basses (C3-C4) aux rouges de longue garde et le Casier Ambiant aux bouteilles prêtes à boire sous quelques semaines.',
+            practicalTip: 'Scannez votre première étiquette ou utilisez « ✨ Remplir par IA » dans le formulaire pour que l\'emplacement optimal soit attribué automatiquement.',
+            bottleId: null,
+            suggestedMove: null,
+            followUpQuestion: 'Comment bien répartir mes futurs achats entre ma cave climatisée Essentiel B et mon casier ambiant ?',
+            done: false
+          };
+        }
+
+        const freshMisplaced = state.bottles.find(b => FRESH_TYPES.includes(b.type) && !(b.caveId === 'essentiel_b' && b.slot.startsWith('E-Z5')));
+        const agingInAmb = state.bottles.find(b => b.caveId === 'ambiant' && !isNV(b) && (Number(b.drinkTo) - YEAR) >= 4);
+        const readyInDeep = state.bottles.find(b => b.caveId === 'essentiel_b' && (b.slot.startsWith('E-C3') || b.slot.startsWith('E-C4')) && (getMaturity(b) === 'apogee' || getMaturity(b) === 'urgent'));
+        const urgentBtl = state.bottles.find(b => getMaturity(b) === 'urgent');
+        const apogeeBtl = state.bottles.find(b => getMaturity(b) === 'apogee');
+
+        /* 1. Déplacer & Optimiser */
+        if (th === 'move' || th === 'auto') {
+          if (freshMisplaced && free.z5.length) {
+            return {
+              title: 'Descendre ce vin frais en Zone 5',
+              category: '📦 Optimisation thermique',
+              source: 'Audit local',
+              summary: freshMisplaced.domain + ' (' + getType(freshMisplaced.type).label + ') est actuellement en ' + freshMisplaced.slot + ' alors que la Zone 5 fraîche dispose de ' + free.z5.length + ' place(s).',
+              details: 'La Zone 5 basse couchée de l\'Essentiel B est la zone la plus fraîche de la cave, idéale pour préserver la vivacité et la finesse des blancs, rosés, mousseux et champagnes.',
+              practicalTip: 'Déplacez cette bouteille vers ' + free.z5[0] + ' pour libérer une clayette dédiée aux rouges.',
+              bottleId: freshMisplaced.id,
+              suggestedMove: { bottleId: freshMisplaced.id, fromSlot: freshMisplaced.slot, toSlot: free.z5[0], reason: 'Zone 5 plus fraîche adaptée aux vins blancs/rosés/effervescents' },
+              followUpQuestion: 'Quels autres déplacements me conseilles-tu pour optimiser thermiquement mon Essentiel B ?',
+              done: false
+            };
+          }
+          if (agingInAmb && (free.c4.length || free.c3.length)) {
+            const target = free.c4[0] || free.c3[0];
+            return {
+              title: 'Protéger un vin de garde en cave climatisée',
+              category: '📦 Protection & Garde',
+              source: 'Audit local',
+              summary: agingInAmb.domain + ' (' + fmtV(agingInAmb) + ', garde jusqu\'en ' + agingInAmb.drinkTo + ') est dans le Casier Ambiant (' + agingInAmb.slot + ').',
+              details: 'Les variations de température du casier ambiant accélèrent le vieillissement. Il reste de la place sur les clayettes de garde de l\'Essentiel B.',
+              practicalTip: 'Transférez-le en ' + target + ' pour une maturation lente et régulière à ' + state.temp + '°C.',
+              bottleId: agingInAmb.id,
+              suggestedMove: { bottleId: agingInAmb.id, fromSlot: agingInAmb.slot, toSlot: target, reason: 'Conservation climatisée stable pour garde longue' },
+              followUpQuestion: 'Quelles bouteilles de mon casier ambiant devraient passer en cave climatisée ?',
+              done: false
+            };
+          }
+          if (readyInDeep && (free.c1.length || free.ambiant.length)) {
+            const target = free.c1[0] || free.ambiant[0];
+            return {
+              title: 'Remonter une bouteille prête à déguster',
+              category: '📦 Rotation & Accès',
+              source: 'Audit local',
+              summary: readyInDeep.domain + ' (' + fmtV(readyInDeep) + ') est à son apogée mais rangée en bas (' + readyInDeep.slot + ').',
+              details: 'Remonter les vins arrivés à maturité en Clayette 1 ou dans le Casier Ambiant facilite le service et libère les clayettes basses pour vos millésimes de longue garde.',
+              practicalTip: 'Déplacez-la vers ' + target + ' pour l\'avoir sous la main lors de votre prochain dîner.',
+              bottleId: readyInDeep.id,
+              suggestedMove: { bottleId: readyInDeep.id, fromSlot: readyInDeep.slot, toSlot: target, reason: 'Accès rapide pour une bouteille arrivée à apogée' },
+              followUpQuestion: 'Peux-tu me proposer un plan de rangement complet de mes 2 caves ?',
+              done: false
+            };
+          }
+        }
+
+        /* 2. Maturité & Rotation */
+        if (th === 'maturity' || (th === 'auto' && (urgentBtl || apogeeBtl))) {
+          const targetB = urgentBtl || apogeeBtl || state.bottles[0];
+          const isUrg = getMaturity(targetB) === 'urgent';
+          return {
+            title: isUrg ? 'Priorité dégustation : fenêtre de garde proche' : 'Bouteille idéale à ouvrir à son apogée',
+            category: '⏳ Maturité & Rotation',
+            source: 'Audit local',
+            summary: targetB.domain + ' (' + targetB.appellation + ' · ' + fmtV(targetB) + ') en ' + targetB.slot + ' affiche une garde ' + targetB.drinkFrom + '–' + targetB.drinkTo + '.',
+            details: isUrg ? 'Ce vin arrive au terme de sa fenêtre optimale. L\'ouvrir prochainement vous garantit de profiter de son fruit et de son équilibre avant déclin.' : 'Ce vin est actuellement au cœur de sa fenêtre de dégustation optimale.',
+            practicalTip: 'Servez-le à ' + (targetB.serveTemp || getType(targetB.type).serve) + (targetB.decantMin ? ' avec un carafage d\'environ ' + targetB.decantMin + ' min.' : '.'),
+            bottleId: targetB.id,
+            suggestedMove: null,
+            followUpQuestion: 'Quel plat préparer pour sublimer ' + targetB.domain + ' (' + fmtV(targetB) + ') ?',
+            done: false
+          };
+        }
+
+        /* 3. Service & Accords */
+        if (th === 'service') {
+          const b = apogeeBtl || state.bottles[0];
+          return {
+            title: 'Rituel de service optimal pour ' + b.domain,
+            category: '🍽️ Service & Accords',
+            source: 'Audit local',
+            summary: b.domain + ' (' + b.appellation + ' · ' + fmtV(b) + ') se trouve en ' + b.slot + '.',
+            details: 'Un service à bonne température (' + (b.serveTemp || getType(b.type).serve) + ') et une aération maîtrisée (' + b.decantMin + ' min) transforment la dégustation.',
+            practicalTip: b.notes ? 'Note enregistrée : ' + b.notes : 'Sortez la bouteille 20 à 30 min avant le service si elle vient de l\'Essentiel B, et vérifiez la limpidité avant carafage.',
+            bottleId: b.id,
+            suggestedMove: null,
+            followUpQuestion: 'Propose-moi un menu complet entrée-plat-fromage autour de ' + b.domain + ' (' + b.appellation + ').',
+            done: false
+          };
+        }
+
+        /* 4. Équilibre & Idées (ou défaut) */
+        const counts = { rouge: 0, blanc: 0, rose: 0, mousseux: 0, champagne: 0 };
+        state.bottles.forEach(b => { counts[b.type] = (counts[b.type] || 0) + 1; });
+        const missing = Object.entries(counts).filter(([, c]) => c === 0).map(([k]) => WINE_TYPES[k].label);
+        const intl = state.bottles.filter(b => b.continentZone !== 'france').length;
+        return {
+          title: missing.length ? 'Diversifiez votre cave : ' + missing.slice(0, 2).join(' & ') : 'Bel équilibre des couleurs — cap sur de nouveaux terroirs',
+          category: '⚖️ Équilibre & Idées',
+          source: 'Audit local',
+          summary: 'Votre cave compte ' + state.bottles.length + ' bouteille(s) (' + counts.rouge + ' rouge, ' + counts.blanc + ' blanc, ' + counts.champagne + ' champagne) dont ' + intl + ' hors France.',
+          details: missing.length ? 'Vous n\'avez pas encore de ' + missing.join(', ') + '. Ajouter 2 ou 3 bouteilles de ces styles élargira vos possibilités d\'accords apéritifs et mets délicats.' : 'Toutes les grandes familles sont représentées. Vous pouvez explorer des appellations européennes (Piémont, Rioja, Mosel) ou du Nouveau Monde.',
+          practicalTip: 'Il vous reste ' + (48 - state.bottles.length) + ' emplacement(s) libre(s) au total (' + free.z5.length + ' en Zone 5 fraîche).',
+          bottleId: null,
+          suggestedMove: null,
+          followUpQuestion: 'Quelles 3 bouteilles originales me conseilles-tu d\'acheter pour compléter ma cave actuelle ?',
+          done: false
+        };
+      }
+
+      function pushTip(tip) {
+        tipHistory.push(tip);
+        tipIdx = tipHistory.length - 1;
+        renderTipCard();
+      }
+
+      async function generateAITip() {
+        const st = document.getElementById('tip-status');
+        if (!state.bottles.length) {
+          pushTip(generateLocalTip(tipTheme));
+          toast('💡 Astuce locale affichée (cave vide)');
+          return;
+        }
+        st.innerHTML = '<div class="alert-box" style="margin:6px 0 0;">✨ L\'IA analyse vos 2 caves et prépare un conseil sur-mesure...</div>';
+        try {
+          const free = getFreeSlotsByZone();
+          const themeObj = TIP_THEMES.find(t => t.id === tipTheme) || TIP_THEMES[0];
+          const inv = state.bottles.map(b =>
+            'id=' + b.id + ' | ' + b.domain + ' | ' + b.appellation + ' | ' + b.country + '/' + b.region + ' | ' + getType(b.type).label + ' | ' + fmtV(b) + ' | cave=' + b.caveId + ' | slot=' + b.slot + ' | garde=' + b.drinkFrom + '-' + b.drinkTo + ' (apogée ' + b.peakYear + ') | cote=' + b.currentValuation + '€'
+          ).join('\n');
+          const freeTxt = 'Emplacements libres par zone : C1=' + (free.c1.slice(0, 3).join(',') || 'plein') + ' | C2=' + (free.c2.slice(0, 3).join(',') || 'plein') + ' | C3=' + (free.c3.slice(0, 3).join(',') || 'plein') + ' | C4=' + (free.c4.slice(0, 3).join(',') || 'plein') + ' | Z5(fraîche blancs/rosés/effervescents)=' + (free.z5.slice(0, 3).join(',') || 'plein') + ' | Ambiant=' + (free.ambiant.slice(0, 3).join(',') || 'plein');
+          const prevTitles = tipHistory.slice(-4).map(t => t.title).join(' ; ');
+          const prompt =
+            'Tu es un sommelier-conseil expert en gestion de cave (Essentiel B ECV35-CA1 climatisée à ' + state.temp + '°C + Casier Ambiant tempéré). Année actuelle : ' + YEAR + '.\n' +
+            'Thématique demandée : ' + themeObj.label + '.\n' +
+            (prevTitles ? 'Évite de répéter ces conseils déjà donnés : ' + prevTitles + '.\n' : '') +
+            freeTxt + '\nStock réel :\n' + inv + '\n\n' +
+            'Donne UN conseil concret, utile et actionnable. Si tu proposes un déplacement (suggestedMove), utilise UNIQUEMENT un bottleId existant, son fromSlot exact, et un toSlot figurant dans les emplacements libres ci-dessus (sinon mets suggestedMove à null).\n' +
+            'Réponds UNIQUEMENT en JSON valide : {"title":"Titre court","category":"Catégorie","summary":"Résumé 1-2 phrases","details":"Explication concrète","practicalTip":"Astuce pratique directe","bottleId":"id ou null","suggestedMove":{"bottleId":"id","fromSlot":"code","toSlot":"code libre","reason":"raison courte"} ou null,"followUpQuestion":"Question pour approfondir avec le Sommelier"}';
+          const res = await callGemini([{ text: prompt }], false);
+          const data = parseJsonObj(res.text);
+          st.innerHTML = '';
+          pushTip({
+            title: String(data.title || 'Conseil de votre Sommelier IA'),
+            category: String(data.category || themeObj.label),
+            source: 'IA · ' + res.model,
+            summary: String(data.summary || ''),
+            details: String(data.details || ''),
+            practicalTip: String(data.practicalTip || ''),
+            bottleId: data.bottleId && state.bottles.some(b => b.id === data.bottleId) ? data.bottleId : null,
+            suggestedMove: data.suggestedMove && data.suggestedMove.bottleId && data.suggestedMove.toSlot ? data.suggestedMove : null,
+            followUpQuestion: String(data.followUpQuestion || ''),
+            done: false
+          });
+        } catch (err) {
+          st.innerHTML = '<div class="alert-box" style="margin:6px 0 0;">⚠️ IA indisponible (' + esc(err.message) + ') — bascule sur l\'audit local.</div>';
+          pushTip(generateLocalTip(tipTheme));
+        }
+      }
+
+      function applySuggestedMove(tip) {
+        if (!tip || !tip.suggestedMove) return;
+        const m = tip.suggestedMove;
+        const b = state.bottles.find(x => x.id === m.bottleId);
+        if (!b) return toast('⚠️ Bouteille introuvable');
+        if (!isSlotFreeAndValid(m.toSlot)) return toast('⚠️ L\'emplacement ' + m.toSlot + ' n\'est plus libre');
+        const oldSlot = b.slot;
+        b.caveId = AMB_SLOTS.some(s => s.code === m.toSlot) ? 'ambiant' : 'essentiel_b';
+        b.slot = m.toSlot;
+        tip.done = true;
+        saveState();
+        renderAll();
+        toast('🔀 ' + b.domain + ' déplacée : ' + oldSlot + ' → ' + m.toSlot);
+      }
+
+      function renderTipCard() {
+        const chipsEl = document.getElementById('tip-theme-chips');
+        const navEl = document.getElementById('tip-nav');
+        const dispEl = document.getElementById('tip-display');
+        if (!chipsEl || !dispEl) return;
+
+        chipsEl.innerHTML = TIP_THEMES.map(t =>
+          '<button type="button" class="chip' + (tipTheme === t.id ? ' active' : '') + '" data-act="tip-theme" data-val="' + t.id + '">' + t.label + '</button>'
+        ).join('');
+
+        if (tipHistory.length === 0) {
+          tipHistory.push(generateLocalTip('auto'));
+          tipIdx = 0;
+        }
+        if (tipIdx < 0 || tipIdx >= tipHistory.length) tipIdx = tipHistory.length - 1;
+        const cur = tipHistory[tipIdx];
+
+        navEl.innerHTML = tipHistory.length > 1
+          ? '<button type="button" class="btn btn-sm" data-act="tip-prev"' + (tipIdx <= 0 ? ' disabled style="opacity:0.4;"' : '') + '>◀</button>' +
+            '<span class="muted" style="font-size:10.5px;font-weight:800;">' + (tipIdx + 1) + '/' + tipHistory.length + '</span>' +
+            '<button type="button" class="btn btn-sm" data-act="tip-next"' + (tipIdx >= tipHistory.length - 1 ? ' disabled style="opacity:0.4;"' : '') + '>▶</button>'
+          : '<span class="pill pill-info">' + esc(cur.source || 'Audit') + '</span>';
+
+        const btl = cur.bottleId ? state.bottles.find(x => x.id === cur.bottleId) : (cur.suggestedMove ? state.bottles.find(x => x.id === cur.suggestedMove.bottleId) : null);
+        const canMove = Boolean(!cur.done && cur.suggestedMove && btl && btl.slot === cur.suggestedMove.fromSlot && isSlotFreeAndValid(cur.suggestedMove.toSlot));
+
+        dispEl.innerHTML =
+          '<div class="tip-box' + (cur.done ? ' done' : '') + '">' +
+          '<div class="row-between" style="margin-bottom:5px;">' +
+          '<span class="pill ' + (cur.done ? 'pill-ok' : 'pill-warn') + '">' + (cur.done ? '✅ Appliqué · ' : '') + esc(cur.category) + '</span>' +
+          '<span class="muted" style="font-size:10px;font-weight:700;">' + esc(cur.source || '') + '</span>' +
+          '</div>' +
+          '<div style="font-size:14px;font-weight:800;color:var(--gold-l);margin-bottom:4px;">' + esc(cur.title) + '</div>' +
+          '<div style="font-size:12.5px;font-weight:600;margin-bottom:5px;">' + esc(cur.summary) + '</div>' +
+          (cur.details ? '<div class="muted" style="font-size:11.5px;margin-bottom:6px;">' + esc(cur.details) + '</div>' : '') +
+          (cur.practicalTip ? '<div class="tip-practical">💡 <strong>Astuce :</strong> ' + esc(cur.practicalTip) + '</div>' : '') +
+          '<div class="row" style="gap:6px;margin-top:8px;">' +
+          (canMove ? '<button type="button" class="btn btn-sm btn-ok" data-act="tip-apply-move" style="flex:1;">🔀 Appliquer : ' + esc(cur.suggestedMove.fromSlot) + ' → ' + esc(cur.suggestedMove.toSlot) + '</button>' : '') +
+          (btl ? '<button type="button" class="btn btn-sm btn-wine" data-act="detail" data-id="' + esc(btl.id) + '">🍷 Ouvrir la fiche</button>' : '') +
+          (cur.followUpQuestion ? '<button type="button" class="btn btn-sm" data-act="tip-ask-sommelier">💬 Approfondir</button>' : '') +
+          (!cur.done ? '<button type="button" class="btn btn-sm" data-act="tip-mark-done" title="Marquer comme fait">✓ Fait</button>' : '') +
+          '</div></div>';
+      }
+
+      async function askSommelierIA() {
+        const q = document.getElementById('ia-prompt').value.trim(), out = document.getElementById('ia-out');
+        if (!q) return toast('Écrivez votre question');
+        if (!state.bottles.length) { out.innerHTML = '<div class="card">Ajoutez d\'abord des bouteilles dans vos caves.</div>'; return; }
+        out.innerHTML = '<div class="alert-box">🤖 Le Sommelier analyse votre stock...</div>';
+        try {
+          const inv = state.bottles.map(b => '- ' + b.domain + ' | ' + b.appellation + ' | ' + b.country + ' (' + b.region + ') | ' + (b.terroir || '-') + ' | ' + (b.grapes || '-') + ' | ' + fmtV(b) + ' | ' + getType(b.type).label + ' | Acheté ' + b.purchasePrice + '€ / Cote ' + b.currentValuation + '€ | ' + b.slot).join('\n');
+          const res = await callGemini([{ text: 'Tu es sommelier expert international. Stock :\n' + inv + '\n\nQuestion : "' + q + '". Recommande avec précision (cave, emplacement, service, valorisation).' }], false);
+          out.innerHTML = '<div class="card card-gold" style="white-space:pre-wrap;font-size:12.5px;">' + esc(res.text) + '</div>';
+        } catch (err) { out.innerHTML = '<div class="alert-box">❌ ' + esc(err.message) + '</div>'; }
+      }
+
+      function switchTab(t) {
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + t));
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.val === t));
+        if (t === 'carte') renderCarte();
+        if (t === 'bilan') renderBilan();
+        if (t === 'ia') renderTipCard();
+        if (t === 'donnees') renderDonnees();
+      }
+
+      function closeModals() {
+        document.querySelectorAll('.modal-bg').forEach(m => m.classList.remove('open'));
+        confirmKey = null;
+      }
+
+      /* GEMINI API + AUTO DISCOVERY */
+      function rankModel(m) {
+        const s = m.toLowerCase();
+        if (s === 'gemini-3.5-flash-lite') return 1000;
+        if (s === 'gemini-3.5-flash') return 950;
+        if (s === 'gemini-2.5-flash') return 900;
+        if (s === 'gemini-2.5-flash-lite') return 850;
+        if (/flash-lite/.test(s)) return 700;
+        if (/flash/.test(s)) return 600;
+        return 300;
+      }
+
+      async function discoverGeminiModels(apiKey) {
+        const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(apiKey));
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const excl = /(embedding|tts|imagen|veo|audio|aqa|bison|gecko|learnlm)/i;
+        const found = (data.models || [])
+          .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+          .map(m => String(m.name || '').replace(/^models\//, ''))
+          .filter(id => /^gemini/i.test(id) && !excl.test(id) && !/^gemini-2\.0/.test(id));
+        discoveredModels = Array.from(new Set(found)).sort((a, b) => rankModel(b) - rankModel(a));
+        return discoveredModels;
+      }
+
+      async function callGemini(parts, useSearch) {
+        const key = (safeStorage.get(API_KEY_K) || '').trim();
+        if (!key) { const e = new Error('Clé API Gemini manquante (onglet ⚙️ Données).'); e.code = 'NO_KEY'; throw e; }
+
+        const tryOne = async model => {
+          const payload = { contents: [{ parts }] };
+          if (useSearch) payload.tools = [{ google_search: {} }];
+          const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(key), {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+          });
+          if (!res.ok) {
+            let msg = 'HTTP ' + res.status;
+            try { const j = await res.json(); if (j.error && j.error.message) msg = j.error.message; } catch (e) {}
+            const err = new Error(msg); err.status = res.status; throw err;
+          }
+          const data = await res.json();
+          const txt = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts.map(p => p.text || '').join('\n').trim();
+          if (!txt) throw new Error('Réponse vide');
+          activeModel = model; safeStorage.set(ACTIVE_M_K, model);
+          return { text: txt, model, grounded: Boolean(useSearch) };
+        };
+
+        const queue = [];
+        const add = m => { if (m && m !== 'auto' && !queue.includes(m)) queue.push(m); };
+        add(prefModel); add(activeModel); DEFAULT_GEMINI_MODELS.forEach(add); discoveredModels.forEach(add);
+
+        let lastErr = null, retryDiscover = false;
+        const tried = new Set();
+        for (const m of queue) {
+          tried.add(m);
+          try { return await tryOne(m); }
+          catch (e) {
+            lastErr = e;
+            if (e.status === 404 || e.status === 400 || /not found|no longer available/i.test(e.message)) { retryDiscover = true; continue; }
+            throw e;
+          }
+        }
+        if (retryDiscover) {
+          const found = await discoverGeminiModels(key);
+          for (const m of found) {
+            if (tried.has(m)) continue;
+            try { return await tryOne(m); } catch (e) { lastErr = e; }
+          }
+        }
+        throw lastErr || new Error('Aucun modèle Gemini disponible.');
+      }
+
+      function parseJsonObj(raw) {
+        const s = String(raw || '').replace(/```json|```/gi, '').trim();
+        const a = s.indexOf('{'), b = s.lastIndexOf('}');
+        if (a === -1 || b <= a) throw new Error('JSON invalide');
+        return JSON.parse(s.slice(a, b + 1));
+      }
+
+      /* APPLY AI DATA TO FORM */
+      function applyAIFieldsToForm(info, modelName, grounded) {
+        let filled = 0;
+        const flash = id => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.classList.add('ai-flash');
+          setTimeout(() => el.classList.remove('ai-flash'), 1800);
+          filled++;
+        };
+        if (info.domain) { document.getElementById('f-domain').value = info.domain; flash('f-domain'); }
+        if (WINE_TYPES[info.type]) { document.getElementById('f-type').value = info.type; flash('f-type'); }
+        if (info.vintage !== undefined && info.vintage !== '') { setFormNV(isNV(info.vintage) ? 'NM' : info.vintage); flash('f-vintage'); }
+        if (info.country) {
+          document.getElementById('f-country').value = info.country; flash('f-country');
+          document.getElementById('f-zone').value = info.continentZone || inferContinentZone(info.country); flash('f-zone');
+        }
+        if (info.region) { document.getElementById('f-region').value = info.region; flash('f-region'); }
+        if (info.appellation) { document.getElementById('f-app').value = info.appellation; flash('f-app'); }
+        if (info.subRegion) { document.getElementById('f-subregion').value = info.subRegion; flash('f-subregion'); }
+        if (info.terroir) { document.getElementById('f-terroir').value = info.terroir; flash('f-terroir'); }
+        if (info.grapes) { document.getElementById('f-grapes').value = info.grapes; flash('f-grapes'); }
+        if (info.lat != null && isFinite(Number(info.lat))) { document.getElementById('f-lat').value = Number(info.lat).toFixed(3); flash('f-lat'); }
+        if (info.lng != null && isFinite(Number(info.lng))) { document.getElementById('f-lng').value = Number(info.lng).toFixed(3); flash('f-lng'); }
+        if (info.observedPrice != null) { document.getElementById('f-obs').value = Number(info.observedPrice); flash('f-obs'); }
+        if (info.currentValuation != null) { document.getElementById('f-val').value = Number(info.currentValuation); flash('f-val'); }
+        if (info.drinkFrom) { document.getElementById('f-pstart').value = Number(info.drinkFrom); flash('f-pstart'); }
+        if (info.peakYear) { document.getElementById('f-peak').value = Number(info.peakYear); flash('f-peak'); }
+        if (info.drinkTo) { document.getElementById('f-pend').value = Number(info.drinkTo); flash('f-pend'); }
+        if (info.serveTemp) { document.getElementById('f-serve').value = info.serveTemp; flash('f-serve'); }
+        if (info.decantMin != null) { document.getElementById('f-decant').value = Number(info.decantMin); flash('f-decant'); }
+        if (info.abv != null) { document.getElementById('f-abv').value = Number(info.abv); flash('f-abv'); }
+        if (info.internalScore != null) { document.getElementById('f-score').value = Number(info.internalScore); flash('f-score'); }
+        if (info.consumerRating != null) { document.getElementById('f-crating').value = Number(info.consumerRating).toFixed(1); flash('f-crating'); }
+        if (info.consumerSummary) { document.getElementById('f-csum').value = info.consumerSummary; flash('f-csum'); }
+        if (info.notes) { document.getElementById('f-notes').value = info.notes; flash('f-notes'); }
+
+        /* Auto-suggest optimal slot if creating a new bottle */
+        if (!document.getElementById('f-id').value) {
+          const mock = { type: document.getElementById('f-type').value, isNV: fIsNV, drinkTo: Number(document.getElementById('f-pend').value) || YEAR + 5 };
+          const sug = autoAssignSlot(mock.type, mock, null, null);
+          if (sug) {
+            document.getElementById('f-cave').value = sug.caveId;
+            fillSlots(sug.caveId, null, sug.slot);
+          }
+        }
+        updateFormLivePrices();
+        updateFormPreview();
+        document.getElementById('f-status').innerHTML = '<div class="alert-box" style="color:#bbf7d0;border-color:#22c55e;">✅ ' + filled + ' champs complétés par IA (' + esc(modelName) + (grounded ? ' · Web' : '') + ') — Vérifiez puis enregistrez</div>';
+      }
+
+      const AI_BOTTLE_SCHEMA = '{"domain":"Nom normalisé du château/domaine","type":"rouge|blanc|rose|mousseux|champagne","vintage":"2018 ou NM","country":"France|Italie|...","continentZone":"france|europe|monde","region":"Région viticole","appellation":"Appellation précise","subRegion":"Sous-région ou Rive (ex: Rive Gauche)","terroir":"Type de sol","grapes":"Cépage 1, Cépage 2","lat":45.2,"lng":-0.75,"drinkFrom":2024,"peakYear":2028,"drinkTo":2034,"serveTemp":"16-18°C","decantMin":45,"abv":13.5,"observedPrice":35,"currentValuation":42,"internalScore":91,"consumerRating":4.2,"consumerSummary":"Résumé court avis","notes":"Accords mets-vins & dégustation"}';
+
+      async function aiAutofillByName() {
+        const name = document.getElementById('f-domain').value.trim();
+        if (!name) { toast('⚠️ Saisissez d\'abord le nom d\'une bouteille'); return; }
+        const vHint = fIsNV ? 'NM' : document.getElementById('f-vintage').value.trim();
+        const cHint = document.getElementById('f-country').value.trim();
+        const st = document.getElementById('f-status');
+        st.innerHTML = '<div class="alert-box">✨ Recherche œnologique IA en cours pour « ' + esc(name) + ' »...</div>';
+        const prompt = 'Tu es un maître sommelier. Remplis toutes les informations exactes pour ce vin : "' + name + '"' + (vHint ? ' (millésime: ' + vHint + ')' : '') + (cHint ? ' (pays: ' + cHint + ')' : '') + '. Pour Bordeaux précise Rive Gauche ou Rive Droite dans subRegion et des coordonnées GPS précises. Réponds UNIQUEMENT en JSON valide respectant ce schéma : ' + AI_BOTTLE_SCHEMA;
+        try {
+          let res;
+          try { res = await callGemini([{ text: prompt }], true); }
+          catch (e1) { if (e1.code === 'NO_KEY') throw e1; res = await callGemini([{ text: prompt }], false); }
+          const info = parseJsonObj(res.text);
+          applyAIFieldsToForm(info, res.model, res.grounded);
+        } catch (err) {
+          st.innerHTML = '<div class="alert-box">❌ Auto-remplissage impossible : ' + esc(err.message) + '</div>';
+        }
+      }
+
+      /* IMAGE PROCESSING 3:4 HD */
+      function processImg(file) {
+        return new Promise((resolve, reject) => {
+          const url = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const r = 3 / 4;
+              let sx = 0, sy = 0, sw = img.width, sh = img.height;
+              if (img.width / img.height > r) { sw = img.height * r; sx = (img.width - sw) / 2; }
+              else { sh = img.width / r; sy = (img.height - sh) / 2; }
+              const mk = (w, h, q) => { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, w, h); return c.toDataURL('image/jpeg', q); };
+              URL.revokeObjectURL(url);
+              resolve({ hd: mk(1080, 1440, 0.86), thumb: mk(300, 400, 0.68), ai: mk(768, 1024, 0.8) });
+            } catch (err) { URL.revokeObjectURL(url); reject(err); }
+          };
+          img.onerror = e => { URL.revokeObjectURL(url); reject(e); };
+          img.src = url;
+        });
+      }
+
+      async function handleImageFile(file, runIA) {
+        if (!file) return;
+        document.getElementById('m-scan').classList.remove('open');
+        if (!document.getElementById('m-form').classList.contains('open')) openForm(null, null, null);
+        const st = document.getElementById('f-status');
+        st.innerHTML = '<div class="alert-box">📸 Traitement photo 3/4 HD (1080×1440)...</div>';
+        try {
+          const res = await processImg(file);
+          fThumb = res.thumb; fHD = res.hd; fAI = res.ai;
+          updateFormPreview();
+          if (!runIA) { st.innerHTML = ''; return toast('📸 Photo HD ajoutée'); }
+          st.innerHTML = '<div class="alert-box">✨ Analyse Gemini Vision en cours...</div>';
+          const b64 = res.ai.split(',')[1];
+          const prompt = 'Analyse cette étiquette de vin (France, Europe ou Monde) et réponds UNIQUEMENT en JSON valide : ' + AI_BOTTLE_SCHEMA;
+          const out = await callGemini([{ text: prompt }, { inline_data: { mime_type: 'image/jpeg', data: b64 } }], false);
+          const info = parseJsonObj(out.text);
+          applyAIFieldsToForm(info, out.model, false);
+        } catch (err) {
+          st.innerHTML = '<div class="alert-box">⚠️ Scan IA impossible (' + esc(err.message) + '). Photo conservée.</div>';
+        }
+      }
+
+      /* FORMULAIRE */
+      function setFormNV(val) {
+        const inp = document.getElementById('f-vintage'), btn = document.getElementById('btn-nm');
+        if (isNV(val)) { fIsNV = true; inp.value = ''; inp.disabled = true; inp.placeholder = 'NM'; btn.classList.add('active'); }
+        else { fIsNV = false; inp.disabled = false; inp.value = String(val); inp.placeholder = '2020'; btn.classList.remove('active'); }
+      }
+
+      function fillSlots(caveId, excludeId, selSlot) {
+        const used = new Set(state.bottles.filter(x => x.id !== excludeId && x.caveId === caveId).map(x => x.slot));
+        const slots = caveId === 'ambiant' ? AMB_SLOTS.map(s => s.code) : ALL_ECV;
+        document.getElementById('f-slot').innerHTML = '<option value="auto">✨ Attribution automatique IA</option>' +
+          slots.map(c => '<option value="' + c + '"' + (used.has(c) ? ' disabled' : '') + (selSlot === c ? ' selected' : '') + '>' + c + (used.has(c) ? ' (occupé)' : '') + '</option>').join('');
+      }
+
+      function updateFormLivePrices() {
+        const buy = num(document.getElementById('f-buy').value), obs = num(document.getElementById('f-obs').value), val = num(document.getElementById('f-val').value);
+        const gain = val - buy, pct = buy > 0 ? Math.round((gain / buy) * 100) : 0, save = obs > 0 && buy > 0 ? obs - buy : 0;
+        document.getElementById('f-price-live').innerHTML =
+          '<span style="color:' + (gain >= 0 ? '#4ade80' : '#f87171') + ';font-weight:800;">Plus-value : ' + (gain >= 0 ? '+' : '') + fmtEur(gain) + (buy > 0 ? ' (' + (gain >= 0 ? '+' : '') + pct + '%)' : '') + '</span>' +
+          (obs > 0 && buy > 0 ? ' · <span style="color:' + (save >= 0 ? '#bbf7d0' : '#fecaca') + ';">Écart constaté : ' + (save >= 0 ? '+' : '') + fmtEur(save) + '</span>' : '');
+      }
+
+      function updateFormPreview() {
+        const mock = { id: 'form', type: document.getElementById('f-type').value, domain: document.getElementById('f-domain').value || 'Aperçu', country: document.getElementById('f-country').value || 'FR', isNV: fIsNV, vintage: fIsNV ? 'NM' : document.getElementById('f-vintage').value, photoThumb: fThumb };
+        document.getElementById('f-preview').innerHTML = photoFrame(mock);
+      }
+
+      function openForm(editId, preSlot, preCave) {
+        const b = editId ? state.bottles.find(x => x.id === editId) : null;
+        fThumb = b ? b.photoThumb : null; fHD = null; fAI = null;
+        document.getElementById('f-status').innerHTML = '';
+        document.getElementById('form-title').textContent = b ? 'Modifier la bouteille' : 'Ajouter une bouteille';
+        document.getElementById('f-id').value = b ? b.id : '';
+        document.getElementById('f-type').value = b ? b.type : (preSlot && preSlot.startsWith('E-Z5') ? 'blanc' : 'rouge');
+        document.getElementById('f-domain').value = b ? b.domain : '';
+        document.getElementById('f-country').value = b ? b.country : 'France';
+        document.getElementById('f-zone').value = b ? b.continentZone : 'france';
+        document.getElementById('f-region').value = b ? b.region : '';
+        document.getElementById('f-app').value = b ? b.appellation : '';
+        document.getElementById('f-subregion').value = b ? b.subRegion : '';
+        document.getElementById('f-terroir').value = b ? b.terroir : '';
+        document.getElementById('f-grapes').value = b ? b.grapes : '';
+        document.getElementById('f-lat').value = b && b.lat != null ? b.lat : '';
+        document.getElementById('f-lng').value = b && b.lng != null ? b.lng : '';
+        setFormNV(b ? (b.isNV ? 'NM' : b.vintage) : '');
+        document.getElementById('f-buy').value = b ? b.purchasePrice : '';
+        document.getElementById('f-obs').value = b ? b.observedPrice : '';
+        document.getElementById('f-val').value = b ? b.currentValuation : '';
+        document.getElementById('f-pstart').value = b ? b.drinkFrom : YEAR;
+        document.getElementById('f-peak').value = b ? b.peakYear : YEAR + 3;
+        document.getElementById('f-pend').value = b ? b.drinkTo : YEAR + 6;
+        document.getElementById('f-decant').value = b ? b.decantMin : 30;
+        document.getElementById('f-serve').value = b ? b.serveTemp : getType(document.getElementById('f-type').value).serve;
+        document.getElementById('f-abv').value = b && b.abv != null ? b.abv : '';
+        document.getElementById('f-crating').value = b && b.consumerRating != null ? b.consumerRating : '';
+        document.getElementById('f-score').value = b && b.internalScore != null ? b.internalScore : '';
+        document.getElementById('f-csum').value = b ? b.consumerSummary : '';
+        document.getElementById('f-notes').value = b ? b.notes : '';
+        const cave = b ? b.caveId : (preCave || (viewMode === 'ambiant' ? 'ambiant' : 'essentiel_b'));
+        document.getElementById('f-cave').value = cave;
+        fillSlots(cave, b ? b.id : null, b ? b.slot : (preSlot || 'auto'));
+        populateDatalists(document.getElementById('f-country').value);
+        updateFormLivePrices();
+        updateFormPreview();
+        document.getElementById('m-form').classList.add('open');
+      }
+
+      async function saveBottle() {
+        const dom = document.getElementById('f-domain').value.trim();
+        const app = document.getElementById('f-app').value.trim();
+        if (!dom && !app) { document.getElementById('f-status').innerHTML = '<div class="alert-box">⚠️ Renseignez le Domaine ou l\'Appellation.</div>'; return; }
+        const id = document.getElementById('f-id').value || ('b_' + Date.now());
+        const existing = state.bottles.find(x => x.id === id);
+        const rawV = document.getElementById('f-vintage').value.trim();
+        const nv = fIsNV || !rawV;
+        const country = document.getElementById('f-country').value.trim() || 'France';
+        const region = document.getElementById('f-region').value.trim();
+        const subRegion = document.getElementById('f-subregion').value.trim();
+        const latRaw = document.getElementById('f-lat').value.trim(), lngRaw = document.getElementById('f-lng').value.trim();
+        const geo = (latRaw !== '' && lngRaw !== '' && isFinite(Number(latRaw)) && isFinite(Number(lngRaw)))
+          ? { lat: Number(latRaw), lng: Number(lngRaw) }
+          : lookupGeo(app, region, country, subRegion);
+        const buy = num(document.getElementById('f-buy').value), obs = num(document.getElementById('f-obs').value);
+        const valRaw = document.getElementById('f-val').value.trim();
+        const val = valRaw !== '' ? num(valRaw) : (obs || buy);
+        const df = Number(document.getElementById('f-pstart').value) || YEAR;
+        const dt = Number(document.getElementById('f-pend').value) || YEAR + 5;
+        const pk = Number(document.getElementById('f-peak').value) || Math.round((df + dt) / 2);
+        const crRaw = document.getElementById('f-crating').value.trim();
+        const scRaw = document.getElementById('f-score').value.trim();
+        const abvRaw = document.getElementById('f-abv').value.trim();
+
+        const rec = {
+          id, caveId: document.getElementById('f-cave').value, slot: document.getElementById('f-slot').value,
+          type: document.getElementById('f-type').value, domain: dom || app,
+          continentZone: document.getElementById('f-zone').value || inferContinentZone(country),
+          country, region, appellation: app || 'Vin', subRegion,
+          terroir: document.getElementById('f-terroir').value.trim(),
+          grapes: document.getElementById('f-grapes').value.trim(),
+          lat: geo.lat, lng: geo.lng,
+          isNV: nv, vintage: nv ? 'NM' : Number(rawV),
+          purchasePrice: buy, observedPrice: obs, currentValuation: val,
+          drinkFrom: df, peakYear: pk, drinkTo: dt,
+          decantMin: Number(document.getElementById('f-decant').value) || 0,
+          serveTemp: document.getElementById('f-serve').value.trim() || getType(document.getElementById('f-type').value).serve,
+          abv: abvRaw !== '' ? Number(abvRaw) : null,
+          consumerRating: crRaw !== '' ? Math.max(0, Math.min(5, Number(crRaw))) : null,
+          consumerSummary: document.getElementById('f-csum').value.trim(),
+          consumerSource: existing ? existing.consumerSource : (crRaw !== '' ? 'Manuel' : ''),
+          internalScore: scRaw !== '' ? Number(scRaw) : null,
+          notes: document.getElementById('f-notes').value.trim(),
+          photoThumb: fThumb
+        };
+        if (rec.slot === 'auto' || !rec.slot) {
+          const a = autoAssignSlot(rec.type, rec, rec.caveId, id);
+          if (!a) { document.getElementById('f-status').innerHTML = '<div class="alert-box">⚠️ Plus aucune place libre (48/48).</div>'; return; }
+          rec.caveId = a.caveId; rec.slot = a.slot;
+        }
+        if (fHD) await safeIDB.set(id, fHD);
+        if (!fThumb) await safeIDB.del(id);
+        if (existing) Object.assign(existing, rec); else state.bottles.push(rec);
+        saveState(); closeModals(); renderAll();
+        toast(existing ? '✅ Bouteille mise à jour' : '✅ Placée en ' + rec.slot);
+      }
+
+      /* DETAIL & DUPLICATE */
+      function openDetail(id) {
+        const b = state.bottles.find(x => x.id === id); if (!b) return;
+        confirmKey = null;
+        const t = getType(b.type), fin = calcFin(b), free = Math.max(0, 48 - state.bottles.length);
+        const vivQ = (b.domain + ' ' + b.appellation + (isNV(b) ? '' : ' ' + b.vintage)).trim();
+        const vivUrl = 'https://www.vivino.com/search/wines?q=' + encodeURIComponent(vivQ);
+
+        document.getElementById('det-title').textContent = b.domain + ' · ' + fmtV(b);
+        document.getElementById('det-body').innerHTML =
+          '<div class="price-box">' +
+          '<div class="row-between"><strong style="font-size:12px;color:var(--gold-l);">💶 Tarification &amp; Valorisation</strong>' +
+          '<button type="button" class="btn btn-sm btn-gold" data-act="est-prices" data-id="' + esc(b.id) + '">💶 Estimer prix &amp; cote (IA)</button></div>' +
+          '<div class="price-cols">' +
+          '<div class="price-cell"><div class="price-cell-lbl">Réel acheté</div><div class="price-cell-val">' + fmtEur(fin.buy) + '</div></div>' +
+          '<div class="price-cell"><div class="price-cell-lbl">Constaté</div><div class="price-cell-val">' + fmtEur(fin.obs) + '</div></div>' +
+          '<div class="price-cell"><div class="price-cell-lbl">Cote actuelle</div><div class="price-cell-val" style="color:#fde68a;">' + fmtEur(fin.val) + '</div></div>' +
+          '</div><div class="row" style="gap:6px;">' +
+          '<span class="pill ' + (fin.gain >= 0 ? 'pill-ok' : 'pill-danger') + '">Plus-value : ' + (fin.gain >= 0 ? '+' : '') + fmtEur(fin.gain) + (fin.buy > 0 ? ' (' + (fin.gain >= 0 ? '+' : '') + fin.gainPct + '%)' : '') + '</span>' +
+          (fin.obs > 0 && fin.buy > 0 ? '<span class="pill ' + (fin.save >= 0 ? 'pill-info' : 'pill-warn') + '">Économie achat : ' + (fin.save >= 0 ? '+' : '') + fmtEur(fin.save) + '</span>' : '') +
+          '</div></div>' +
+
+          '<div class="consumer-box"><div class="row-between" style="margin-bottom:6px;"><div><div class="muted" style="font-size:11px;">⭐ Note consommateurs' + (b.consumerSource ? ' · <span style="color:var(--gold-l);">' + esc(b.consumerSource) + '</span>' : '') + '</div>' +
+          (b.consumerRating ? '<div class="row" style="gap:6px;margin-top:2px;"><strong style="font-size:17px;color:#fde68a;">' + Number(b.consumerRating).toFixed(1) + ' / 5</strong>' + starsSVG(b.consumerRating) + '</div>' : '<div class="muted" style="font-size:12px;">Non renseignée</div>') +
+          '</div><div class="row" style="gap:5px;"><button type="button" class="btn btn-sm btn-gold" data-act="fetch-rating" data-id="' + esc(b.id) + '">✨ Rechercher note (IA)</button><a class="btn btn-sm btn-vivino" href="' + vivUrl + '" target="_blank" rel="noopener noreferrer">🍷 Vivino</a></div></div>' +
+          (b.consumerSummary ? '<div style="font-size:11.5px;">💬 ' + esc(b.consumerSummary) + '</div>' : '') + '</div>' +
+
+          '<div class="row" style="align-items:flex-start;margin-bottom:10px;"><div style="width:104px;flex-shrink:0;">' + photoFrame(b) + '</div><div style="flex:1;min-width:150px;">' +
+          '<div style="font-size:15px;font-weight:800;color:var(--gold-l);">' + esc(b.appellation) + '</div>' +
+          '<div class="muted" style="font-size:11.5px;margin:2px 0;">🌍 ' + esc(b.country) + (b.region ? ' · ' + esc(b.region) : '') + (b.subRegion ? ' (' + esc(b.subRegion) + ')' : '') + '</div>' +
+          (b.terroir ? '<div class="muted" style="font-size:11px;">🪨 Terroir : ' + esc(b.terroir) + '</div>' : '') +
+          (b.grapes ? '<div class="muted" style="font-size:11px;margin-bottom:5px;">🍇 ' + esc(b.grapes) + '</div>' : '') +
+          '<div class="row" style="gap:4px;margin-bottom:6px;"><span class="pill" style="background:' + t.color + ';color:' + t.text + ';">' + t.icon + ' ' + t.label + '</span><span class="pill ' + (b.caveId === 'ambiant' ? 'pill-amb' : 'pill-info') + '">📍 ' + esc(b.slot) + '</span>' + (b.internalScore ? '<span class="pill pill-warn">' + b.internalScore + '/100</span>' : '') + (b.abv ? '<span class="pill pill-info">' + b.abv + '%</span>' : '') + '</div>' +
+          '<div class="muted" style="font-size:11.5px;">Garde : ' + b.drinkFrom + '–' + b.drinkTo + ' (Apogée ' + b.peakYear + ')</div>' +
+          '<div class="muted" style="font-size:11.5px;">Service : ' + esc(b.serveTemp || t.serve) + ' · Carafage : ' + b.decantMin + ' min</div></div></div>' +
+
+          (b.notes ? '<div class="card" style="padding:8px;margin-bottom:10px;font-size:12px;">📝 ' + esc(b.notes) + '</div>' : '') +
+          '<button type="button" class="btn btn-gold" data-act="toggle-dup" style="width:100%;margin-bottom:8px;">📋 Dupliquer (' + free + ' libre' + (free > 1 ? 's' : '') + ')</button>' +
+          '<div class="dup-panel" id="dup-panel"><div style="font-size:11.5px;font-weight:800;color:var(--gold-l);margin-bottom:6px;">Copier toutes les infos + photo HD vers les prochains emplacements libres :</div>' +
+          (free > 0 ? '<div class="row" style="gap:5px;">' + [1, 2, 3, 5].filter(n => n <= free).map(n => '<button type="button" class="btn btn-sm btn-gold" data-act="dup" data-id="' + esc(b.id) + '" data-val="' + n + '">×' + n + '</button>').join('') +
+          '<input type="number" id="dup-q" class="input" min="1" max="' + free + '" value="1" style="width:60px;padding:5px 7px;" /><button type="button" class="btn btn-sm btn-wine" data-act="dup-custom" data-id="' + esc(b.id) + '">Copier</button></div>' : '<div class="muted">Plus de place libre.</div>') + '</div>' +
+          '<div class="row"><button type="button" class="btn" data-act="edit" data-id="' + esc(b.id) + '" style="flex:1;">✏️ Modifier</button><button type="button" class="btn btn-danger" data-act="del" data-id="' + esc(b.id) + '">🗑️ Supprimer</button></div>';
+        document.getElementById('m-detail').classList.add('open');
+      }
+
+      async function duplicateBottle(id, qty) {
+        const src = state.bottles.find(x => x.id === id); if (!src) return;
+        const n = Math.max(1, Math.min(48, parseInt(qty, 10) || 1));
+        const hd = await safeIDB.get(src.id);
+        const placed = [];
+        for (let i = 0; i < n; i++) {
+          const a = autoAssignSlot(src.type, src, src.caveId, null);
+          if (!a) break;
+          const nid = 'b_' + Date.now() + '_' + i + '_' + Math.floor(Math.random() * 999);
+          state.bottles.push(Object.assign({}, src, { id: nid, caveId: a.caveId, slot: a.slot }));
+          if (hd) await safeIDB.set(nid, hd);
+          placed.push(a.slot);
+        }
+        if (!placed.length) return toast('⚠️ Plus aucune place libre');
+        saveState(); closeModals(); renderAll();
+        toast('📋 ' + placed.length + ' copie(s) : ' + placed.join(', '));
+      }
+
+      /* LIGHTBOX */
+      function applyLB() {
+        const vp = document.getElementById('lb-vp'), ct = document.getElementById('lb-content'), cb = document.getElementById('lb-center');
+        const mx = Math.max(0, (vp.clientWidth * (lbScale - 1)) / 2), my = Math.max(0, (vp.clientHeight * (lbScale - 1)) / 2);
+        lbX = Math.max(-mx, Math.min(mx, lbX)); lbY = Math.max(-my, Math.min(my, lbY));
+        ct.style.transform = 'translate(' + lbX + 'px,' + lbY + 'px) scale(' + lbScale + ')';
+        vp.classList.toggle('can-pan', lbScale > 1);
+        cb.style.display = (lbScale > 1 && (Math.abs(lbX) > 4 || Math.abs(lbY) > 4)) ? 'inline-flex' : 'none';
+      }
+
+      async function openLB(id) {
+        const b = id === 'form' ? { id: 'form', type: document.getElementById('f-type').value, domain: document.getElementById('f-domain').value || 'Aperçu', country: document.getElementById('f-country').value || 'FR', isNV: fIsNV, vintage: fIsNV ? 'NM' : document.getElementById('f-vintage').value, photoThumb: fThumb } : state.bottles.find(x => x.id === id);
+        if (!b) return;
+        const hd = id === 'form' ? fHD : await safeIDB.get(b.id);
+        const src = hd || b.photoThumb;
+        lbScale = 1; lbX = 0; lbY = 0;
+        document.getElementById('lb-badge').textContent = hd ? 'HD 1080×1440' : (src ? 'Portrait 3/4' : 'SVG');
+        document.getElementById('lb-content').innerHTML = src ? '<img src="' + src + '" alt="" />' : bottleSVG(b);
+        document.getElementById('lb-cart').innerHTML = '<span>' + esc(fmtV(b)) + '</span><span>' + esc(shortCode(b)) + '</span>';
+        document.getElementById('lb-cap').textContent = b.domain + ' · ' + fmtV(b);
+        applyLB();
+        document.getElementById('lightbox').classList.add('open');
+      }
+
+      function downloadFile(name, content, type) {
+        const blob = new Blob([content], { type });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+      }
+
+      /* GLOBAL CLICK DELEGATION */
+      document.addEventListener('click', async e => {
+        if (e.target.dataset.bg === 'modal') return closeModals();
+        if (e.target.dataset.bg === 'lightbox') return document.getElementById('lightbox').classList.remove('open');
+        const el = e.target.closest('[data-act]'); if (!el) return;
+        const act = el.dataset.act, val = el.dataset.val, id = el.dataset.id;
+
+        if (act === 'tab') switchTab(val);
+        else if (act === 'set-view') { viewMode = val; renderCave(); }
+        else if (act === 'set-map-tab') { mapTab = val; mapPin = null; atlasScale = 1; atlasX = 0; atlasY = 0; renderCarte(); }
+        else if (act === 'set-type') { filters.type = val || ''; renderCave(); renderStock(); renderCarte(); }
+        else if (act === 'set-cave-f') { filters.cave = val || 'all'; renderStock(); }
+        else if (act === 'reset-filters') {
+          filters.type = ''; filters.cave = 'all'; filters.zone = ''; filters.country = ''; filters.region = ''; filters.appellation = ''; filters.terroir = ''; filters.grape = ''; filters.maturity = ''; filters.q = '';
+          document.getElementById('stock-q').value = '';
+          renderAll(); toast('↺ Filtres réinitialisés');
+        }
+        else if (act === 'temp-up') { state.temp = Math.min(18, state.temp + 1); saveState(); renderCave(); }
+        else if (act === 'temp-down') { state.temp = Math.max(12, state.temp - 1); saveState(); renderCave(); }
+        else if (act === 'open-scan') document.getElementById('m-scan').classList.add('open');
+        else if (act === 'scan-cam') document.getElementById('inScanCam').click();
+        else if (act === 'scan-gal') document.getElementById('inScanGal').click();
+        else if (act === 'photo-only') document.getElementById('inPhotoOnly').click();
+        else if (act === 'open-add') { closeModals(); openForm(null, null, null); }
+        else if (act === 'add-slot') openForm(null, el.dataset.slot, el.dataset.cave);
+        else if (act === 'detail') openDetail(id);
+        else if (act === 'edit') { closeModals(); openForm(id, null, null); }
+        else if (act === 'ai-autofill') await aiAutofillByName();
+        else if (act === 'toggle-nm') { setFormNV(fIsNV ? YEAR - 3 : 'NM'); updateFormPreview(); }
+        else if (act === 'rm-photo') { fThumb = null; fHD = null; fAI = null; updateFormPreview(); }
+        else if (act === 'save-bottle') await saveBottle();
+        else if (act === 'close-modals') closeModals();
+        else if (act === 'toggle-dup') document.getElementById('dup-panel').classList.toggle('open');
+        else if (act === 'dup') await duplicateBottle(id, val);
+        else if (act === 'dup-custom') await duplicateBottle(id, document.getElementById('dup-q').value);
+        else if (act === 'del') {
+          if (confirmKey !== 'del:' + id) { confirmKey = 'del:' + id; el.textContent = '⚠️ Confirmer ?'; return; }
+          state.bottles = state.bottles.filter(x => x.id !== id); await safeIDB.del(id);
+          saveState(); closeModals(); renderAll(); toast('🗑️ Bouteille supprimée');
+        }
+        else if (act === 'open-lb') openLB(id);
+        else if (act === 'close-lb') document.getElementById('lightbox').classList.remove('open');
+        else if (act === 'lb-z') { lbScale = Number(val) || 1; if (lbScale === 1) { lbX = 0; lbY = 0; } applyLB(); }
+        else if (act === 'lb-center') { lbX = 0; lbY = 0; applyLB(); }
+        else if (act === 'map-pin') { mapPin = mapPin === val ? null : val; renderCarte(); }
+        else if (act === 'map-clear-pin') { mapPin = null; renderCarte(); }
+        else if (act === 'atlas-in') { const mx = mapTab === 'france' ? 10 : 8; atlasScale = Math.min(mx, +(atlasScale * 1.45).toFixed(2)); applyAtlas(); }
+        else if (act === 'atlas-out') { atlasScale = Math.max(1, +(atlasScale / 1.45).toFixed(2)); if (atlasScale <= 1.05) { atlasScale = 1; atlasX = 0; atlasY = 0; } applyAtlas(); }
+        else if (act === 'atlas-reset') { atlasScale = 1; atlasX = 0; atlasY = 0; applyAtlas(); }
+        else if (act === 'focus-map') {
+          const targets = {
+            bdx: [188, 298, 6.5], bgn: [400, 198, 4.5], rhn: [400, 315, 4.2], chp: [366, 105, 4.5],
+            eu_fr: [130, 245, 3.2], eu_it: [248, 330, 3.4], eu_es: [70, 365, 3.4], eu_ce: [280, 210, 3.2],
+            wd_am: [135, 235, 2.6], wd_eu: [315, 118, 4.2], wd_za: [330, 375, 4.5], wd_oc: [530, 365, 3.5]
+          };
+          const t = targets[val]; if (t) focusAtlasOn(t[0], t[1], t[2]);
+        }
+        else if (act === 'est-prices') {
+          const b = state.bottles.find(x => x.id === id); if (!b) return;
+          toast('💶 Estimation prix constaté & cote actuelle...');
+          try {
+            const q = 'Donne le prix moyen constaté en boutique/web en France (observedPrice, en euros) et la cote actuelle du millésime (currentValuation, en euros) pour "' + b.domain + ' ' + b.appellation + (isNV(b) ? '' : ' ' + b.vintage) + '". Réponds UNIQUEMENT en JSON : {"observedPrice":25,"currentValuation":30}';
+            let res;
+            try { res = await callGemini([{ text: q }], true); }
+            catch (e1) { if (e1.code === 'NO_KEY') throw e1; res = await callGemini([{ text: q }], false); }
+            const info = parseJsonObj(res.text);
+            if (info.observedPrice != null) b.observedPrice = num(info.observedPrice);
+            if (info.currentValuation != null) b.currentValuation = num(info.currentValuation);
+            saveState(); renderAll(); openDetail(b.id);
+            toast('💶 Mis à jour : Constaté ' + fmtEur(b.observedPrice) + ' · Cote ' + fmtEur(b.currentValuation));
+          } catch (err) { toast('❌ ' + err.message); }
+        }
+        else if (act === 'fetch-rating') {
+          const b = state.bottles.find(x => x.id === id); if (!b) return;
+          toast('⭐ Recherche note consommateurs...');
+          try {
+            const q = 'Donne la note moyenne consommateur sur 5 (type Vivino) pour "' + b.domain + ' ' + b.appellation + (isNV(b) ? '' : ' ' + b.vintage) + '". Réponds UNIQUEMENT en JSON : {"rating":4.1,"summary":"..."}';
+            let res;
+            try { res = await callGemini([{ text: q }], true); }
+            catch (e1) { if (e1.code === 'NO_KEY') throw e1; res = await callGemini([{ text: q }], false); }
+            const info = parseJsonObj(res.text);
+            b.consumerRating = Math.max(0, Math.min(5, +Number(info.rating || 0).toFixed(1)));
+            b.consumerSummary = String(info.summary || '');
+            b.consumerSource = res.grounded ? 'Web (Google Search)' : 'Estimation IA';
+            saveState(); renderAll(); openDetail(b.id); toast('⭐ ' + b.consumerRating + '/5 (' + b.consumerSource + ')');
+          } catch (err) { toast('❌ ' + err.message); }
+        }
+        else if (act === 'ia-quick') document.getElementById('ia-prompt').value = val;
+        else if (act === 'ask-ia') await askSommelierIA();
+        else if (act === 'tip-theme') { tipTheme = val || 'auto'; renderTipCard(); }
+        else if (act === 'tip-gen-ai') await generateAITip();
+        else if (act === 'tip-gen-local') { document.getElementById('tip-status').innerHTML = ''; pushTip(generateLocalTip(tipTheme)); toast('🔍 Astuce locale générée'); }
+        else if (act === 'tip-prev') { if (tipIdx > 0) { tipIdx--; renderTipCard(); } }
+        else if (act === 'tip-next') { if (tipIdx < tipHistory.length - 1) { tipIdx++; renderTipCard(); } }
+        else if (act === 'tip-apply-move') applySuggestedMove(tipHistory[tipIdx]);
+        else if (act === 'tip-mark-done') { if (tipHistory[tipIdx]) { tipHistory[tipIdx].done = true; renderTipCard(); toast('✅ Conseil marqué comme fait'); } }
+        else if (act === 'tip-ask-sommelier') {
+          const cur = tipHistory[tipIdx];
+          if (cur && cur.followUpQuestion) {
+            document.getElementById('ia-prompt').value = cur.followUpQuestion;
+            await askSommelierIA();
+          }
+        }
+        else if (act === 'toggle-api-vis') { const i = document.getElementById('api-key-in'); i.type = i.type === 'password' ? 'text' : 'password'; }
+        else if (act === 'save-api') { safeStorage.set(API_KEY_K, document.getElementById('api-key-in').value.trim()); renderDonnees(); toast('✅ Clé enregistrée'); }
+        else if (act === 'clear-api') { safeStorage.del(API_KEY_K); safeStorage.del(ACTIVE_M_K); safeStorage.del(PREF_M_K); activeModel = null; prefModel = 'auto'; discoveredModels = []; renderDonnees(); toast('🗑️ Clé effacée'); }
+        else if (act === 'detect-models') {
+          const out = document.getElementById('api-test-out'), k = document.getElementById('api-key-in').value.trim();
+          if (!k) { out.textContent = '⚠️ Saisissez votre clé API.'; return; }
+          safeStorage.set(API_KEY_K, k); out.textContent = '🔄 Détection des modèles...';
+          try {
+            const list = await discoverGeminiModels(k);
+            if (list.length) { activeModel = list[0]; safeStorage.set(ACTIVE_M_K, list[0]); out.innerHTML = '<span style="color:#4ade80;">✅ ' + list.length + ' modèles : ' + esc(list.slice(0, 4).join(', ')) + '</span>'; }
+            else out.innerHTML = '<span style="color:#f87171;">❌ Aucun modèle trouvé.</span>';
+            renderDonnees();
+          } catch (err) { out.innerHTML = '<span style="color:#f87171;">❌ ' + esc(err.message) + '</span>'; }
+        }
+        else if (act === 'test-api') {
+          const out = document.getElementById('api-test-out'), k = document.getElementById('api-key-in').value.trim();
+          if (k) safeStorage.set(API_KEY_K, k);
+          out.textContent = '⏳ Test de connexion...';
+          try { const res = await callGemini([{ text: 'Réponds OK.' }], false); out.innerHTML = '<span style="color:#4ade80;">✅ Connecté (' + esc(res.model) + ')</span>'; renderDonnees(); }
+          catch (err) { out.innerHTML = '<span style="color:#f87171;">❌ ' + esc(err.message) + '</span>'; }
+        }
+        else if (act === 'export-lite') { downloadFile('ma-cave-leger.json', JSON.stringify(state, null, 2), 'application/json'); toast('📄 Export léger téléchargé'); }
+        else if (act === 'export-hd') {
+          const allHd = await safeIDB.getAll(), hdPhotos = {};
+          state.bottles.forEach(b => { if (allHd[b.id]) hdPhotos[b.id] = allHd[b.id]; });
+          downloadFile('ma-cave-complet-hd.json', JSON.stringify(Object.assign({}, state, { hdPhotos })), 'application/json');
+          document.getElementById('export-info').textContent = '✅ ' + state.bottles.length + ' fiche(s) + ' + Object.keys(hdPhotos).length + ' photo(s) HD exportées.';
+          toast('💾 Export Complet HD téléchargé');
+        }
+        else if (act === 'import-json') document.getElementById('inImportJson').click();
+        else if (act === 'dl-manifest') {
+          const man = { name: 'Ma Cave · Essentiel B ECV35-CA1 & Casier Ambiant', short_name: 'Ma Cave', start_url: './index.html', display: 'standalone', orientation: 'portrait', background_color: '#0c0d10', theme_color: '#0c0d10' };
+          downloadFile('manifest.json', JSON.stringify(man, null, 2), 'application/json'); toast('⬇️ manifest.json téléchargé');
+        }
+        else if (act === 'dl-sw') {
+          const swLines = [
+            "const CACHE = 'ma-cave-v7';",
+            "self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html'])).then(() => self.skipWaiting())); });",
+            "self.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });",
+            "self.addEventListener('fetch', e => { if (e.request.method !== 'GET' || e.request.url.includes('generativelanguage.googleapis.com')) return; e.respondWith(caches.match(e.request).then(r => r || fetch(e.request))); });"
+          ];
+          downloadFile('sw.js', swLines.join('\n'), 'application/javascript'); toast('⬇️ sw.js téléchargé');
+        }
+        else if (act === 'pwa-install') {
+          if (pwaPrompt) { pwaPrompt.prompt(); await pwaPrompt.userChoice; pwaPrompt = null; }
+          else toast('Menu ⋮ de Chrome → « Ajouter à l\'écran d\'accueil »');
+        }
+        else if (act === 'clear-cave') {
+          const k = 'clr:' + val;
+          if (confirmKey !== k) { confirmKey = k; renderDonnees(); return; }
+          confirmKey = null;
+          if (val === 'all') { state.bottles = []; await safeIDB.clearAll(); }
+          else {
+            for (const b of state.bottles.filter(x => x.caveId === val)) await safeIDB.del(b.id);
+            state.bottles = state.bottles.filter(x => x.caveId !== val);
+          }
+          saveState(); renderAll(); toast('🗑️ Cave vidée (clé API conservée)');
+        }
+      });
+
+      /* INIT */
+      function init() {
+        if ('serviceWorker' in navigator && window.self === window.top && location.protocol === 'https:') {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+        window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); pwaPrompt = e; });
+
+        activeModel = safeStorage.get(ACTIVE_M_K) || null;
+        prefModel = safeStorage.get(PREF_M_K) || 'auto';
+        loadState();
+        populateDatalists('');
+        renderAll();
+
+        const bindFilter = (ids, key) => {
+          ids.forEach(id => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.addEventListener('change', e => { filters[key] = e.target.value; renderAll(); });
+          });
+        };
+        bindFilter(['stock-f-zone', 'cave-f-zone'], 'zone');
+        bindFilter(['stock-f-country', 'cave-f-country', 'map-f-country'], 'country');
+        bindFilter(['stock-f-region', 'cave-f-region', 'map-f-region'], 'region');
+        bindFilter(['stock-f-app', 'cave-f-app', 'map-f-app'], 'appellation');
+        bindFilter(['stock-f-terroir', 'cave-f-terroir'], 'terroir');
+        bindFilter(['stock-f-grape', 'cave-f-grape', 'map-f-grape'], 'grape');
+
+        document.getElementById('stock-f-mat').addEventListener('change', e => { filters.maturity = e.target.value; renderStock(); });
+        document.getElementById('stock-q').addEventListener('input', e => { filters.q = e.target.value.toLowerCase().trim(); renderStock(); });
+        document.getElementById('stock-sort').addEventListener('change', renderStock);
+
+        document.getElementById('api-model-sel').addEventListener('change', e => {
+          prefModel = e.target.value || 'auto'; safeStorage.set(PREF_M_K, prefModel);
+          if (prefModel !== 'auto') { activeModel = prefModel; safeStorage.set(ACTIVE_M_K, activeModel); }
+          renderDonnees();
+        });
+
+        document.getElementById('f-cave').addEventListener('change', () => fillSlots(document.getElementById('f-cave').value, document.getElementById('f-id').value || null, 'auto'));
+        document.getElementById('f-country').addEventListener('change', e => {
+          document.getElementById('f-zone').value = inferContinentZone(e.target.value);
+          populateDatalists(e.target.value);
+          updateFormPreview();
+        });
+        ['f-type', 'f-vintage'].forEach(id => document.getElementById(id).addEventListener('change', updateFormPreview));
+        ['f-buy', 'f-obs', 'f-val'].forEach(id => document.getElementById(id).addEventListener('input', updateFormLivePrices));
+
+        document.getElementById('inScanCam').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) handleImageFile(f, true); });
+        document.getElementById('inScanGal').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) handleImageFile(f, true); });
+        document.getElementById('inPhotoOnly').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) handleImageFile(f, false); });
+        document.getElementById('inImportJson').addEventListener('change', e => {
+          const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+          const r = new FileReader();
+          r.onload = async ev => {
+            try {
+              const p = JSON.parse(ev.target.result);
+              if (p && Array.isArray(p.bottles)) {
+                const hds = p.hdPhotos || null; delete p.hdPhotos;
+                safeStorage.set(STORE_KEY, JSON.stringify(p));
+                if (hds) { for (const [k, v] of Object.entries(hds)) await safeIDB.set(k, v); }
+                loadState(); renderAll(); toast('✅ Sauvegarde importée');
+              }
+            } catch (err) { toast('❌ JSON invalide'); }
+          };
+          r.readAsText(f);
+        });
+
+        /* Atlas Drag + Wheel + Pinch */
+        const st = document.getElementById('atlas-stage');
+        let aDrag = false, aSX = 0, aSY = 0, aPinch = false, aD0 = 1, aS0 = 1;
+        st.addEventListener('pointerdown', e => { if (aPinch || e.target.closest('button') || e.target.closest('[data-act]')) return; aDrag = true; st.classList.add('dragging'); aSX = e.clientX - atlasX; aSY = e.clientY - atlasY; });
+        window.addEventListener('pointermove', e => { if (!aDrag || aPinch) return; atlasX = e.clientX - aSX; atlasY = e.clientY - aSY; applyAtlas(); });
+        window.addEventListener('pointerup', () => { aDrag = false; st.classList.remove('dragging'); });
+        st.addEventListener('wheel', e => { e.preventDefault(); const mx = mapTab === 'france' ? 10 : 8; atlasScale = Math.max(1, Math.min(mx, +(atlasScale * (e.deltaY < 0 ? 1.18 : 0.85)).toFixed(2))); if (atlasScale <= 1.05) { atlasScale = 1; atlasX = 0; atlasY = 0; } applyAtlas(); }, { passive: false });
+        st.addEventListener('touchstart', e => { if (e.touches.length === 2) { aDrag = false; aPinch = true; aD0 = Math.hypot(e.touches[1].clientX - e.touches[0].clientX, e.touches[1].clientY - e.touches[0].clientY) || 1; aS0 = atlasScale; } }, { passive: true });
+        st.addEventListener('touchmove', e => { if (aPinch && e.touches.length === 2) { e.preventDefault(); const mx = mapTab === 'france' ? 10 : 8; const d = Math.hypot(e.touches[1].clientX - e.touches[0].clientX, e.touches[1].clientY - e.touches[0].clientY) || 1; atlasScale = Math.max(1, Math.min(mx, +(aS0 * (d / aD0)).toFixed(2))); if (atlasScale <= 1.05) { atlasScale = 1; atlasX = 0; atlasY = 0; } applyAtlas(); } }, { passive: false });
+        st.addEventListener('touchend', e => { if (e.touches.length < 2) aPinch = false; });
+
+        /* Lightbox Drag + Pinch + Double-tap */
+        const vp = document.getElementById('lb-vp');
+        let lDrag = false, lSX = 0, lSY = 0, lTap = 0, lPinch = false, lD0 = 1, lS0 = 1;
+        vp.addEventListener('touchstart', e => {
+          if (e.touches.length === 2) { lDrag = false; lPinch = true; lD0 = Math.hypot(e.touches[1].clientX - e.touches[0].clientX, e.touches[1].clientY - e.touches[0].clientY) || 1; lS0 = lbScale; return; }
+          if (e.touches.length !== 1) return;
+          const now = Date.now();
+          if (now - lTap < 280) { lbScale = lbScale > 1 ? 1 : 2.5; if (lbScale === 1) { lbX = 0; lbY = 0; } applyLB(); lTap = 0; return; }
+          lTap = now;
+          if (lbScale > 1) { lDrag = true; lSX = e.touches[0].clientX - lbX; lSY = e.touches[0].clientY - lbY; vp.classList.add('panning'); }
+        }, { passive: true });
+        vp.addEventListener('touchmove', e => {
+          if (lPinch && e.touches.length === 2) { e.preventDefault(); const d = Math.hypot(e.touches[1].clientX - e.touches[0].clientX, e.touches[1].clientY - e.touches[0].clientY) || 1; lbScale = Math.max(1, Math.min(4, +(lS0 * (d / lD0)).toFixed(2))); if (lbScale <= 1.05) { lbScale = 1; lbX = 0; lbY = 0; } applyLB(); return; }
+          if (lDrag && e.touches.length === 1 && lbScale > 1) { e.preventDefault(); lbX = e.touches[0].clientX - lSX; lbY = e.touches[0].clientY - lSY; applyLB(); }
+        }, { passive: false });
+        vp.addEventListener('touchend', e => { if (e.touches.length < 2) lPinch = false; lDrag = false; vp.classList.remove('panning'); });
+        vp.addEventListener('mousedown', e => { if (e.button === 0 && lbScale > 1) { lDrag = true; lSX = e.clientX - lbX; lSY = e.clientY - lbY; vp.classList.add('panning'); } });
+        window.addEventListener('mousemove', e => { if (lDrag && lbScale > 1) { lbX = e.clientX - lSX; lbY = e.clientY - lSY; applyLB(); } });
+        window.addEventListener('mouseup', () => { lDrag = false; vp.classList.remove('panning'); });
+        vp.addEventListener('dblclick', () => { lbScale = lbScale > 1 ? 1 : 2.5; if (lbScale === 1) { lbX = 0; lbY = 0; } applyLB(); });
+      }
+
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+      else init();
+    })();
+  </script>
+</body>
+</html>
