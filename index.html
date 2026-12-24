@@ -143,6 +143,7 @@
 
     /* Switcher (Caves & Maps) */
     .switcher { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+    .switcher.sw-2 { grid-template-columns: repeat(2, 1fr); }
     .sw-btn {
       background: var(--card); color: var(--muted); border: 1px solid var(--border);
       border-radius: 11px; padding: 8px 4px; font-size: 11px; font-weight: 800; cursor: pointer; text-align: center;
@@ -376,6 +377,11 @@
     .stars { display: inline-flex; gap: 2px; vertical-align: middle; }
     .dup-panel { display: none; background: rgba(212, 175, 55, 0.1); border: 1px solid var(--gold-b); border-radius: 10px; padding: 9px; margin-bottom: 10px; }
     .dup-panel.open { display: block; }
+    .taste-panel { display: none; background: linear-gradient(135deg, rgba(159, 18, 57, 0.18), rgba(212, 175, 55, 0.1)); border: 1px solid var(--gold-b); border-radius: 10px; padding: 10px; margin-bottom: 10px; }
+    .taste-panel.open { display: block; }
+    .pill-tasted { background: rgba(159, 18, 57, 0.28); color: #fecdd3; border: 1px solid rgba(244, 63, 94, 0.45); }
+    .stock-item-tasted { border-color: rgba(212, 175, 55, 0.28); background: linear-gradient(145deg, #18131a, var(--card)); }
+    .tasted-note { margin-top: 5px; padding: 5px 7px; border-left: 2.5px solid var(--gold); background: rgba(212, 175, 55, 0.08); border-radius: 5px; font-size: 11px; color: #f3e8d2; }
     .nm-btn { background: var(--elev); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: 11.5px; font-weight: 800; color: var(--muted); cursor: pointer; }
     .nm-btn.active { background: rgba(212, 175, 55, 0.22); border-color: var(--gold); color: var(--gold-l); }
     .alert-box { background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.5); border-radius: 10px; padding: 9px; margin-bottom: 10px; font-size: 12px; color: #fde68a; }
@@ -501,40 +507,68 @@
 
     <!-- TAB 2: STOCK -->
     <section id="tab-stock" class="tab-panel">
-      <div class="card" style="padding:10px;">
-        <input type="text" id="stock-q" class="input" placeholder="🔍 Domaine, pays, région, appellation, terroir, cépage, millésime, code..." style="margin-bottom:8px;" />
-        <div class="chips" id="stock-type-chips"></div>
-        <div class="chips" id="stock-cave-chips"></div>
-        <div class="filter-grid">
-          <select id="stock-f-zone" class="select"></select>
-          <select id="stock-f-country" class="select"></select>
-          <select id="stock-f-region" class="select"></select>
-          <select id="stock-f-app" class="select"></select>
-          <select id="stock-f-terroir" class="select"></select>
-          <select id="stock-f-grape" class="select"></select>
-          <select id="stock-f-mat" class="select">
-            <option value="">⏳ Maturité : Toutes</option>
-            <option value="keep">🕰️ À garder</option>
-            <option value="ready">🍷 Prêt</option>
-            <option value="apogee">✅ Apogée</option>
-            <option value="urgent">🔥 Urgent / Dépassé</option>
-          </select>
-          <select id="stock-sort" class="select">
-            <option value="slot">Tri : Emplacement</option>
-            <option value="val_desc">Tri : Cote actuelle (↓)</option>
-            <option value="val_asc">Tri : Cote actuelle (↑)</option>
-            <option value="buy_desc">Tri : Prix réel acheté</option>
-            <option value="obs_desc">Tri : Prix constaté</option>
-            <option value="gain_desc">Tri : Plus-value (€)</option>
-            <option value="consumer">Tri : ⭐ Note conso /5</option>
-            <option value="vintage">Tri : Millésime</option>
-            <option value="peak">Tri : Apogée</option>
-            <option value="name">Tri : Nom / Domaine</option>
-          </select>
-        </div>
-        <div id="stock-subtotal"></div>
+      <div class="switcher sw-2">
+        <button type="button" class="sw-btn active" id="st-sw-active" data-act="set-stock-view" data-val="active">📦 En stock<br><span id="cnt-st-active">(0)</span></button>
+        <button type="button" class="sw-btn" id="st-sw-tasted" data-act="set-stock-view" data-val="tasted">🥂 Dégustés &amp; Sortis<br><span id="cnt-st-tasted">(0)</span></button>
       </div>
-      <div id="stock-list"></div>
+
+      <div id="stock-active-view">
+        <div class="card" style="padding:10px;">
+          <input type="text" id="stock-q" class="input" placeholder="🔍 Domaine, pays, région, appellation, terroir, cépage, millésime, code..." style="margin-bottom:8px;" />
+          <div class="chips" id="stock-type-chips"></div>
+          <div class="chips" id="stock-cave-chips"></div>
+          <div class="filter-grid">
+            <select id="stock-f-zone" class="select"></select>
+            <select id="stock-f-country" class="select"></select>
+            <select id="stock-f-region" class="select"></select>
+            <select id="stock-f-app" class="select"></select>
+            <select id="stock-f-terroir" class="select"></select>
+            <select id="stock-f-grape" class="select"></select>
+            <select id="stock-f-mat" class="select">
+              <option value="">⏳ Maturité : Toutes</option>
+              <option value="keep">🕰️ À garder</option>
+              <option value="ready">🍷 Prêt</option>
+              <option value="apogee">✅ Apogée</option>
+              <option value="urgent">🔥 Urgent / Dépassé</option>
+            </select>
+            <select id="stock-sort" class="select">
+              <option value="slot">Tri : Emplacement</option>
+              <option value="val_desc">Tri : Cote actuelle (↓)</option>
+              <option value="val_asc">Tri : Cote actuelle (↑)</option>
+              <option value="buy_desc">Tri : Prix réel acheté</option>
+              <option value="obs_desc">Tri : Prix constaté</option>
+              <option value="gain_desc">Tri : Plus-value (€)</option>
+              <option value="consumer">Tri : ⭐ Note conso /5</option>
+              <option value="vintage">Tri : Millésime</option>
+              <option value="peak">Tri : Apogée</option>
+              <option value="name">Tri : Nom / Domaine</option>
+            </select>
+          </div>
+          <div id="stock-subtotal"></div>
+        </div>
+        <div id="stock-list"></div>
+      </div>
+
+      <div id="stock-tasted-view" style="display:none;">
+        <div class="card card-gold" style="padding:10px;">
+          <div class="card-title" style="margin-bottom:6px;">
+            <span>🥂 Vins dégustés &amp; Sortis du stock</span>
+            <select id="tasted-sort" class="select" style="width:auto;padding:4px 8px;font-size:11px;">
+              <option value="date_desc">Tri : Sortie récente</option>
+              <option value="date_asc">Tri : Sortie ancienne</option>
+              <option value="rating_desc">Tri : ⭐ Ma note /5</option>
+              <option value="val_desc">Tri : Cote (↓)</option>
+              <option value="vintage">Tri : Millésime</option>
+              <option value="name">Tri : Nom / Domaine</option>
+            </select>
+          </div>
+          <input type="text" id="tasted-q" class="input" placeholder="🔍 Domaine, appellation, millésime, occasion, notes de dégustation..." style="margin-bottom:8px;" />
+          <div class="chips" id="tasted-reason-chips"></div>
+          <div class="chips" id="tasted-type-chips"></div>
+          <div id="tasted-summary"></div>
+        </div>
+        <div id="tasted-list"></div>
+      </div>
     </section>
 
     <!-- TAB 3: CARTE (3 ONGLETS : FRANCE · EUROPE · MONDE) -->
@@ -1192,10 +1226,18 @@
       };
 
       /* App State */
-      let state = { temp: 14, bottles: [] };
+      let state = { temp: 14, bottles: [], tasted: [] };
       let viewMode = 'essentiel_b';
+      let stockView = 'active';
       let mapTab = 'france';
       const filters = { type: '', cave: 'all', zone: '', country: '', region: '', appellation: '', terroir: '', grape: '', maturity: '', q: '' };
+      const tastedFilters = { q: '', reason: '', type: '' };
+      const EXIT_REASONS = {
+        deguste: { code: 'deguste', label: 'Dégusté', icon: '🍷' },
+        offert: { code: 'offert', label: 'Offert', icon: '🎁' },
+        cuisine: { code: 'cuisine', label: 'Cuisine', icon: '🍳' },
+        autre: { code: 'autre', label: 'Autre sortie', icon: '📦' }
+      };
       let mapPin = null;
       let atlasScale = 1, atlasX = 0, atlasY = 0;
       let lbScale = 1, lbX = 0, lbY = 0;
@@ -1222,6 +1264,9 @@
       const num = v => { const n = Number(v); return isFinite(n) && n >= 0 ? n : 0; };
       const fmtEur = v => { const n = Number(v) || 0; return (Math.round(n * 10) % 10 === 0 ? Math.round(n) : n.toFixed(1)) + ' €'; };
       const splitGrapes = str => String(str || '').split(/[,;/]+/).map(s => s.trim()).filter(Boolean);
+      const getReason = c => EXIT_REASONS[c] || EXIT_REASONS.deguste;
+      const todayISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+      const fmtDateFR = iso => { if (!iso) return '—'; const p = String(iso).slice(0, 10).split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : String(iso); };
 
       function inferContinentZone(country) {
         const c = String(country || '').trim().toLowerCase();
@@ -1407,12 +1452,60 @@
                 }
                 state.bottles.push(b);
               });
+              state.tasted = Array.isArray(p.tasted) ? p.tasted.filter(Boolean).map((o, i) => {
+                const country = o.country || 'France';
+                const buy = num(o.purchasePrice != null ? o.purchasePrice : (o.price || 0));
+                const obs = num(o.observedPrice != null ? o.observedPrice : buy);
+                const val = num(o.currentValuation != null ? o.currentValuation : (obs || buy));
+                const df = Number(o.drinkFrom || o.peakStart) || YEAR;
+                const dt = Number(o.drinkTo || o.peakEnd) || YEAR + 5;
+                return {
+                  id: o.id || ('t_' + i + '_' + Date.now()),
+                  caveId: o.caveId === 'ambiant' ? 'ambiant' : 'essentiel_b',
+                  slot: String(o.slot || ''),
+                  prevCaveId: o.prevCaveId === 'ambiant' ? 'ambiant' : (o.caveId === 'ambiant' ? 'ambiant' : 'essentiel_b'),
+                  prevSlot: String(o.prevSlot || o.slot || ''),
+                  type: WINE_TYPES[o.type] ? o.type : 'rouge',
+                  domain: String(o.domain || o.name || 'Domaine'),
+                  continentZone: o.continentZone || inferContinentZone(country),
+                  country: String(country),
+                  region: String(o.region || ''),
+                  appellation: String(o.appellation || 'Vin'),
+                  subRegion: String(o.subRegion || ''),
+                  terroir: String(o.terroir || ''),
+                  grapes: String(o.grapes || ''),
+                  lat: o.lat != null && isFinite(Number(o.lat)) ? Number(o.lat) : 46.2,
+                  lng: o.lng != null && isFinite(Number(o.lng)) ? Number(o.lng) : 2.2,
+                  isNV: isNV(o),
+                  vintage: isNV(o) ? 'NM' : Number(o.vintage),
+                  purchasePrice: buy,
+                  observedPrice: obs,
+                  currentValuation: val,
+                  drinkFrom: df,
+                  peakYear: Number(o.peakYear) || Math.round((df + dt) / 2),
+                  drinkTo: dt,
+                  decantMin: Number(o.decantMin) || 30,
+                  serveTemp: String(o.serveTemp || getType(o.type).serve),
+                  abv: o.abv != null && o.abv !== '' ? Number(o.abv) : null,
+                  internalScore: o.internalScore ? Number(o.internalScore) : null,
+                  consumerRating: o.consumerRating != null && o.consumerRating !== '' ? Number(o.consumerRating) : null,
+                  consumerSummary: String(o.consumerSummary || ''),
+                  consumerSource: String(o.consumerSource || ''),
+                  notes: String(o.notes || ''),
+                  photoThumb: o.photoThumb || null,
+                  exitReason: EXIT_REASONS[o.exitReason] ? o.exitReason : 'deguste',
+                  tastedAt: String(o.tastedAt || todayISO()),
+                  tastingRating: o.tastingRating != null && o.tastingRating !== '' ? Math.max(0, Math.min(5, Number(o.tastingRating))) : null,
+                  tastingOccasion: String(o.tastingOccasion || ''),
+                  tastingNotes: String(o.tastingNotes || '')
+                };
+              }) : [];
               saveState();
               return;
             }
           } catch (e) {}
         }
-        state = { temp: 14, bottles: [] };
+        state = { temp: 14, bottles: [], tasted: [] };
         saveState();
       }
 
@@ -1668,6 +1761,13 @@
 
       /* TAB 2: STOCK */
       function renderStock() {
+        document.getElementById('cnt-st-active').textContent = '(' + state.bottles.length + ')';
+        document.getElementById('cnt-st-tasted').textContent = '(' + state.tasted.length + ')';
+        document.getElementById('st-sw-active').classList.toggle('active', stockView === 'active');
+        document.getElementById('st-sw-tasted').classList.toggle('active', stockView === 'tasted');
+        document.getElementById('stock-active-view').style.display = stockView === 'active' ? 'block' : 'none';
+        document.getElementById('stock-tasted-view').style.display = stockView === 'tasted' ? 'block' : 'none';
+
         document.getElementById('stock-type-chips').innerHTML = typeChipsHtml(state.bottles);
         const ecvC = state.bottles.filter(b => b.caveId === 'essentiel_b').length;
         const ambC = state.bottles.filter(b => b.caveId === 'ambiant').length;
@@ -1703,21 +1803,105 @@
           (fc ? '<button type="button" class="btn btn-sm" data-act="reset-filters">↺ Réinitialiser filtres</button>' : '') + '</div>';
 
         const box = document.getElementById('stock-list');
-        if (!list.length) { box.innerHTML = '<div class="empty-box"><div class="muted">Aucune bouteille ne correspond à vos filtres.</div></div>'; return; }
+        if (!list.length) {
+          box.innerHTML = '<div class="empty-box"><div class="muted">Aucune bouteille ne correspond à vos filtres.</div></div>';
+        } else {
+          box.innerHTML = list.map(b => {
+            const t = getType(b.type), fin = calcFin(b);
+            const gainPill = fin.buy > 0 || fin.val > 0
+              ? '<span class="pill ' + (fin.gain >= 0 ? 'pill-ok' : 'pill-danger') + '">' + (fin.gain >= 0 ? '+' : '') + fmtEur(fin.gain) + (fin.buy > 0 ? ' (' + (fin.gain >= 0 ? '+' : '') + fin.gainPct + '%)' : '') + '</span>'
+              : '';
+            return '<div class="stock-item"><div>' + photoFrame(b) + '</div><div style="min-width:0;cursor:pointer;" data-act="detail" data-id="' + esc(b.id) + '">' +
+              '<div class="row-between"><strong style="color:var(--gold-l);">' + esc(b.domain) + '</strong>' + gainPill + '</div>' +
+              '<div style="font-size:12px;font-weight:700;margin:2px 0;">' + esc(b.appellation) + ' · ' + esc(fmtV(b)) + '</div>' +
+              '<div class="muted" style="font-size:10.5px;">🌍 ' + esc(b.country) + (b.region ? ' · ' + esc(b.region) : '') + (b.subRegion ? ' (' + esc(b.subRegion) + ')' : '') + (b.terroir ? ' · 🪨 ' + esc(b.terroir) : '') + (b.grapes ? ' · 🍇 ' + esc(b.grapes) : '') + '</div>' +
+              '<div class="stock-prices"><span>Acheté: <strong>' + fmtEur(fin.buy) + '</strong></span><span>· Constaté: <strong>' + fmtEur(fin.obs) + '</strong></span><span>· Cote: <strong style="color:var(--gold-l);">' + fmtEur(fin.val) + '</strong></span></div>' +
+              '<div class="row" style="gap:4px;"><span class="pill" style="background:' + t.color + ';color:' + t.text + ';">' + t.icon + ' ' + t.label + '</span>' +
+              '<span class="pill ' + (b.caveId === 'ambiant' ? 'pill-amb' : 'pill-info') + '">📍 ' + esc(b.slot) + '</span>' +
+              (b.consumerRating ? '<span class="pill pill-warn">⭐ ' + Number(b.consumerRating).toFixed(1) + '/5</span>' : '') +
+              '<button type="button" class="btn btn-sm btn-wine" data-act="open-taste" data-id="' + esc(b.id) + '" style="margin-left:auto;padding:3px 7px;font-size:10px;">🥂 Sortir</button>' +
+              '</div></div></div>';
+          }).join('');
+        }
+        renderTasted();
+      }
+
+      function renderTasted() {
+        const rCnt = { deguste: 0, offert: 0, cuisine: 0, autre: 0 };
+        const tCnt = { rouge: 0, blanc: 0, rose: 0, mousseux: 0, champagne: 0 };
+        state.tasted.forEach(b => {
+          rCnt[b.exitReason] = (rCnt[b.exitReason] || 0) + 1;
+          tCnt[b.type] = (tCnt[b.type] || 0) + 1;
+        });
+
+        document.getElementById('tasted-reason-chips').innerHTML =
+          '<button type="button" class="chip' + (!tastedFilters.reason ? ' active' : '') + '" data-act="set-tasted-reason" data-val="">Tous motifs (' + state.tasted.length + ')</button>' +
+          Object.values(EXIT_REASONS).map(r =>
+            '<button type="button" class="chip' + (tastedFilters.reason === r.code ? ' active' : '') + '" data-act="set-tasted-reason" data-val="' + r.code + '">' + r.icon + ' ' + r.label + ' (' + (rCnt[r.code] || 0) + ')</button>'
+          ).join('');
+
+        document.getElementById('tasted-type-chips').innerHTML =
+          '<button type="button" class="chip' + (!tastedFilters.type ? ' active' : '') + '" data-act="set-tasted-type" data-val="">Tous types (' + state.tasted.length + ')</button>' +
+          Object.values(WINE_TYPES).map(t =>
+            '<button type="button" class="chip' + (tastedFilters.type === t.code ? ' active' : '') + '" data-act="set-tasted-type" data-val="' + t.code + '"><span class="dot" style="background:' + t.color + '"></span>' + t.icon + ' ' + t.label + ' (' + (tCnt[t.code] || 0) + ')</button>'
+          ).join('');
+
+        const list = state.tasted.filter(b => {
+          if (tastedFilters.reason && b.exitReason !== tastedFilters.reason) return false;
+          if (tastedFilters.type && b.type !== tastedFilters.type) return false;
+          if (tastedFilters.q) {
+            const hay = [b.domain, b.appellation, b.country, b.region, b.subRegion, b.terroir, b.grapes, fmtV(b), b.tastingOccasion, b.tastingNotes, b.notes, b.prevSlot, getReason(b.exitReason).label].join(' ').toLowerCase();
+            if (!hay.includes(tastedFilters.q)) return false;
+          }
+          return true;
+        });
+
+        const sb = document.getElementById('tasted-sort').value;
+        list.sort((a, b) => {
+          if (sb === 'date_asc') return String(a.tastedAt || '').localeCompare(String(b.tastedAt || ''));
+          if (sb === 'rating_desc') return (b.tastingRating != null ? b.tastingRating : -1) - (a.tastingRating != null ? a.tastingRating : -1);
+          if (sb === 'val_desc') return num(b.currentValuation) - num(a.currentValuation);
+          if (sb === 'name') return a.domain.localeCompare(b.domain);
+          if (sb === 'vintage') {
+            if (isNV(a) && isNV(b)) return a.domain.localeCompare(b.domain);
+            if (isNV(a)) return 1; if (isNV(b)) return -1;
+            return a.vintage - b.vintage;
+          }
+          return String(b.tastedAt || '').localeCompare(String(a.tastedAt || ''));
+        });
+
+        const totBuy = list.reduce((s, b) => s + num(b.purchasePrice), 0);
+        const totVal = list.reduce((s, b) => s + num(b.currentValuation), 0);
+        const rated = list.filter(b => b.tastingRating != null);
+        const avgR = rated.length ? (rated.reduce((s, b) => s + Number(b.tastingRating), 0) / rated.length).toFixed(1) : null;
+        const hasF = Boolean(tastedFilters.q || tastedFilters.reason || tastedFilters.type);
+
+        document.getElementById('tasted-summary').innerHTML =
+          '<div class="filter-bar-mini" style="margin-bottom:0;"><span>🥂 <strong>' + list.length + '</strong> sortie' + (list.length > 1 ? 's' : '') + ' · Acheté <strong>' + fmtEur(totBuy) + '</strong> · Cote <strong style="color:var(--gold-l);">' + fmtEur(totVal) + '</strong>' + (avgR ? ' · ⭐ Moy <strong>' + avgR + '/5</strong>' : '') + '</span>' +
+          (hasF ? '<button type="button" class="btn btn-sm" data-act="reset-tasted-filters">↺ Réinitialiser</button>' : '') + '</div>';
+
+        const box = document.getElementById('tasted-list');
+        if (!state.tasted.length) {
+          box.innerHTML = '<div class="empty-box"><div style="font-weight:800;color:var(--gold-l);margin-bottom:4px;">🥂 Aucun vin dégusté ou sorti du stock</div><div class="muted" style="font-size:11.5px;">Pour enregistrer une dégustation ou une sortie, ouvrez une bouteille (ou cliquez sur <strong>🥂 Sortir</strong> dans « En stock ») puis validez sa sortie : son emplacement sera automatiquement libéré.</div></div>';
+          return;
+        }
+        if (!list.length) {
+          box.innerHTML = '<div class="empty-box"><div class="muted">Aucun vin dégusté ne correspond à votre recherche.</div></div>';
+          return;
+        }
         box.innerHTML = list.map(b => {
-          const t = getType(b.type), fin = calcFin(b);
-          const gainPill = fin.buy > 0 || fin.val > 0
-            ? '<span class="pill ' + (fin.gain >= 0 ? 'pill-ok' : 'pill-danger') + '">' + (fin.gain >= 0 ? '+' : '') + fmtEur(fin.gain) + (fin.buy > 0 ? ' (' + (fin.gain >= 0 ? '+' : '') + fin.gainPct + '%)' : '') + '</span>'
-            : '';
-          return '<div class="stock-item"><div>' + photoFrame(b) + '</div><div style="min-width:0;cursor:pointer;" data-act="detail" data-id="' + esc(b.id) + '">' +
-            '<div class="row-between"><strong style="color:var(--gold-l);">' + esc(b.domain) + '</strong>' + gainPill + '</div>' +
+          const t = getType(b.type), r = getReason(b.exitReason), fin = calcFin(b);
+          const notePreview = [b.tastingOccasion, b.tastingNotes].filter(Boolean).join(' — ');
+          return '<div class="stock-item stock-item-tasted"><div>' + photoFrame(b) + '</div><div style="min-width:0;cursor:pointer;" data-act="tasted-detail" data-id="' + esc(b.id) + '">' +
+            '<div class="row-between"><strong style="color:var(--gold-l);">' + esc(b.domain) + '</strong><span class="pill pill-tasted">' + r.icon + ' ' + r.label + ' · ' + esc(fmtDateFR(b.tastedAt)) + '</span></div>' +
             '<div style="font-size:12px;font-weight:700;margin:2px 0;">' + esc(b.appellation) + ' · ' + esc(fmtV(b)) + '</div>' +
-            '<div class="muted" style="font-size:10.5px;">🌍 ' + esc(b.country) + (b.region ? ' · ' + esc(b.region) : '') + (b.subRegion ? ' (' + esc(b.subRegion) + ')' : '') + (b.terroir ? ' · 🪨 ' + esc(b.terroir) : '') + (b.grapes ? ' · 🍇 ' + esc(b.grapes) : '') + '</div>' +
-            '<div class="stock-prices"><span>Acheté: <strong>' + fmtEur(fin.buy) + '</strong></span><span>· Constaté: <strong>' + fmtEur(fin.obs) + '</strong></span><span>· Cote: <strong style="color:var(--gold-l);">' + fmtEur(fin.val) + '</strong></span></div>' +
+            '<div class="muted" style="font-size:10.5px;">🌍 ' + esc(b.country) + (b.region ? ' · ' + esc(b.region) : '') + (b.prevSlot ? ' · Ex-pl. ' + esc(b.prevSlot) : '') + '</div>' +
+            '<div class="stock-prices"><span>Acheté: <strong>' + fmtEur(fin.buy) + '</strong></span><span>· Cote sortie: <strong style="color:var(--gold-l);">' + fmtEur(fin.val) + '</strong></span></div>' +
             '<div class="row" style="gap:4px;"><span class="pill" style="background:' + t.color + ';color:' + t.text + ';">' + t.icon + ' ' + t.label + '</span>' +
-            '<span class="pill ' + (b.caveId === 'ambiant' ? 'pill-amb' : 'pill-info') + '">📍 ' + esc(b.slot) + '</span>' +
-            (b.consumerRating ? '<span class="pill pill-warn">⭐ ' + Number(b.consumerRating).toFixed(1) + '/5</span>' : '') +
-            '</div></div></div>';
+            (b.tastingRating != null ? '<span class="pill pill-warn">⭐ Ma note ' + Number(b.tastingRating).toFixed(1) + '/5</span>' : '') +
+            '</div>' +
+            (notePreview ? '<div class="tasted-note">📝 ' + esc(notePreview) + '</div>' : '') +
+            '</div></div>';
         }).join('');
       }
 
@@ -2597,8 +2781,8 @@
         toast(existing ? '✅ Bouteille mise à jour' : '✅ Placée en ' + rec.slot);
       }
 
-      /* DETAIL & DUPLICATE */
-      function openDetail(id) {
+      /* DETAIL, DÉGUSTATION & DUPLICATE */
+      function openDetail(id, autoTaste) {
         const b = state.bottles.find(x => x.id === id); if (!b) return;
         confirmKey = null;
         const t = getType(b.type), fin = calcFin(b), free = Math.max(0, 48 - state.bottles.length);
@@ -2634,12 +2818,134 @@
           '<div class="muted" style="font-size:11.5px;">Service : ' + esc(b.serveTemp || t.serve) + ' · Carafage : ' + b.decantMin + ' min</div></div></div>' +
 
           (b.notes ? '<div class="card" style="padding:8px;margin-bottom:10px;font-size:12px;">📝 ' + esc(b.notes) + '</div>' : '') +
+          '<button type="button" class="btn btn-wine" data-act="toggle-taste" style="width:100%;margin-bottom:8px;">🥂 Déguster / Sortir du stock</button>' +
+          '<div class="taste-panel' + (autoTaste ? ' open' : '') + '" id="taste-panel">' +
+          '<div style="font-size:11.5px;font-weight:800;color:var(--gold-l);margin-bottom:7px;">🥂 Sortir cette bouteille du stock (libère ' + esc(b.slot) + ') :</div>' +
+          '<div class="form-grid">' +
+          '<div class="field"><label>Motif de sortie</label><select id="t-reason" class="select">' +
+          '<option value="deguste">🍷 Dégusté</option><option value="offert">🎁 Offert</option><option value="cuisine">🍳 Cuisine</option><option value="autre">📦 Autre sortie</option>' +
+          '</select></div>' +
+          '<div class="field"><label>Date de sortie</label><input type="date" id="t-date" class="input" value="' + todayISO() + '" /></div>' +
+          '</div>' +
+          '<div class="form-grid">' +
+          '<div class="field"><label>⭐ Ma note (/5)</label><input type="number" id="t-rating" class="input" min="0" max="5" step="0.5" placeholder="4.5" /></div>' +
+          '<div class="field"><label>Occasion / Plat</label><input type="text" id="t-occasion" class="input" placeholder="Dîner, magret..." /></div>' +
+          '</div>' +
+          '<div class="field"><label>Notes de dégustation</label><textarea id="t-notes" class="textarea" rows="2" placeholder="Arômes, équilibre, impression générale..."></textarea></div>' +
+          '<button type="button" class="btn btn-gold" data-act="confirm-taste" data-id="' + esc(b.id) + '" style="width:100%;padding:9px;">✅ Valider la sortie du stock</button>' +
+          '</div>' +
           '<button type="button" class="btn btn-gold" data-act="toggle-dup" style="width:100%;margin-bottom:8px;">📋 Dupliquer (' + free + ' libre' + (free > 1 ? 's' : '') + ')</button>' +
           '<div class="dup-panel" id="dup-panel"><div style="font-size:11.5px;font-weight:800;color:var(--gold-l);margin-bottom:6px;">Copier toutes les infos + photo HD vers les prochains emplacements libres :</div>' +
           (free > 0 ? '<div class="row" style="gap:5px;">' + [1, 2, 3, 5].filter(n => n <= free).map(n => '<button type="button" class="btn btn-sm btn-gold" data-act="dup" data-id="' + esc(b.id) + '" data-val="' + n + '">×' + n + '</button>').join('') +
           '<input type="number" id="dup-q" class="input" min="1" max="' + free + '" value="1" style="width:60px;padding:5px 7px;" /><button type="button" class="btn btn-sm btn-wine" data-act="dup-custom" data-id="' + esc(b.id) + '">Copier</button></div>' : '<div class="muted">Plus de place libre.</div>') + '</div>' +
           '<div class="row"><button type="button" class="btn" data-act="edit" data-id="' + esc(b.id) + '" style="flex:1;">✏️ Modifier</button><button type="button" class="btn btn-danger" data-act="del" data-id="' + esc(b.id) + '">🗑️ Supprimer</button></div>';
         document.getElementById('m-detail').classList.add('open');
+        if (autoTaste) {
+          const tp = document.getElementById('taste-panel');
+          if (tp) setTimeout(() => tp.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60);
+        }
+      }
+
+      function exitBottleToTasted(id) {
+        const idx = state.bottles.findIndex(x => x.id === id);
+        if (idx === -1) return;
+        const b = state.bottles[idx];
+        const rVal = document.getElementById('t-rating').value.trim();
+        const entry = Object.assign({}, b, {
+          prevCaveId: b.caveId,
+          prevSlot: b.slot,
+          exitReason: document.getElementById('t-reason').value || 'deguste',
+          tastedAt: document.getElementById('t-date').value || todayISO(),
+          tastingRating: rVal !== '' ? Math.max(0, Math.min(5, Number(rVal))) : null,
+          tastingOccasion: document.getElementById('t-occasion').value.trim(),
+          tastingNotes: document.getElementById('t-notes').value.trim()
+        });
+        state.bottles.splice(idx, 1);
+        state.tasted.unshift(entry);
+        saveState(); closeModals(); renderAll();
+        toast('🥂 ' + b.domain + ' sortie du stock (' + b.slot + ' libéré)');
+      }
+
+      function openTastedDetail(id) {
+        const b = state.tasted.find(x => x.id === id); if (!b) return;
+        confirmKey = null;
+        const t = getType(b.type), r = getReason(b.exitReason), fin = calcFin(b);
+        const free = Math.max(0, 48 - state.bottles.length);
+        document.getElementById('det-title').textContent = b.domain + ' · ' + fmtV(b);
+        document.getElementById('det-body').innerHTML =
+          '<div class="row-between" style="margin-bottom:10px;">' +
+          '<span class="pill pill-tasted">' + r.icon + ' ' + r.label + ' le ' + esc(fmtDateFR(b.tastedAt)) + '</span>' +
+          (b.prevSlot ? '<span class="pill ' + (b.prevCaveId === 'ambiant' ? 'pill-amb' : 'pill-info') + '">Ex-emplacement : ' + esc(b.prevSlot) + '</span>' : '') +
+          '</div>' +
+
+          '<div class="row" style="align-items:flex-start;margin-bottom:10px;"><div style="width:96px;flex-shrink:0;">' + photoFrame(b) + '</div><div style="flex:1;min-width:150px;">' +
+          '<div style="font-size:15px;font-weight:800;color:var(--gold-l);">' + esc(b.appellation) + '</div>' +
+          '<div class="muted" style="font-size:11.5px;margin:2px 0;">🌍 ' + esc(b.country) + (b.region ? ' · ' + esc(b.region) : '') + (b.subRegion ? ' (' + esc(b.subRegion) + ')' : '') + '</div>' +
+          (b.terroir ? '<div class="muted" style="font-size:11px;">🪨 Terroir : ' + esc(b.terroir) + '</div>' : '') +
+          (b.grapes ? '<div class="muted" style="font-size:11px;margin-bottom:5px;">🍇 ' + esc(b.grapes) + '</div>' : '') +
+          '<div class="row" style="gap:4px;margin-bottom:5px;"><span class="pill" style="background:' + t.color + ';color:' + t.text + ';">' + t.icon + ' ' + t.label + '</span>' +
+          (b.tastingRating != null ? '<span class="pill pill-warn">⭐ ' + Number(b.tastingRating).toFixed(1) + '/5</span>' : '') +
+          '</div>' +
+          '<div class="muted" style="font-size:11px;">Acheté : <strong>' + fmtEur(fin.buy) + '</strong> · Cote sortie : <strong style="color:var(--gold-l);">' + fmtEur(fin.val) + '</strong></div>' +
+          '</div></div>' +
+
+          '<div class="card card-gold" style="padding:10px;margin-bottom:10px;">' +
+          '<div style="font-size:12px;font-weight:800;color:var(--gold-l);margin-bottom:7px;">📝 Carnet de dégustation &amp; sortie</div>' +
+          '<div class="form-grid">' +
+          '<div class="field"><label>Motif</label><select id="te-reason" class="select">' +
+          Object.values(EXIT_REASONS).map(x => '<option value="' + x.code + '"' + (b.exitReason === x.code ? ' selected' : '') + '>' + x.icon + ' ' + x.label + '</option>').join('') +
+          '</select></div>' +
+          '<div class="field"><label>Date de sortie</label><input type="date" id="te-date" class="input" value="' + esc(b.tastedAt || todayISO()) + '" /></div>' +
+          '</div>' +
+          '<div class="form-grid">' +
+          '<div class="field"><label>⭐ Ma note (/5)</label><input type="number" id="te-rating" class="input" min="0" max="5" step="0.5" value="' + (b.tastingRating != null ? esc(b.tastingRating) : '') + '" placeholder="4.5" /></div>' +
+          '<div class="field"><label>Occasion / Plat</label><input type="text" id="te-occasion" class="input" value="' + esc(b.tastingOccasion || '') + '" placeholder="Dîner, accord..." /></div>' +
+          '</div>' +
+          '<div class="field" style="margin-bottom:8px;"><label>Notes de dégustation</label><textarea id="te-notes" class="textarea" rows="3" placeholder="Arômes, tenue, souvenir...">' + esc(b.tastingNotes || '') + '</textarea></div>' +
+          '<button type="button" class="btn btn-gold" data-act="save-tasted" data-id="' + esc(b.id) + '" style="width:100%;">💾 Enregistrer mes notes</button>' +
+          '</div>' +
+
+          (b.notes ? '<div class="card" style="padding:8px;margin-bottom:10px;font-size:11.5px;"><span class="muted">Notes d'origine :</span> ' + esc(b.notes) + '</div>' : '') +
+          '<div class="row">' +
+          '<button type="button" class="btn btn-ok" data-act="restore-tasted" data-id="' + esc(b.id) + '" style="flex:1;' + (free === 0 ? 'opacity:0.45;' : '') + '"' + (free === 0 ? ' disabled' : '') + '>↩️ Remettre en stock</button>' +
+          '<button type="button" class="btn btn-danger" data-act="del-tasted" data-id="' + esc(b.id) + '">🗑️ Supprimer</button>' +
+          '</div>';
+        document.getElementById('m-detail').classList.add('open');
+      }
+
+      function saveTastedEdit(id) {
+        const b = state.tasted.find(x => x.id === id); if (!b) return;
+        const rVal = document.getElementById('te-rating').value.trim();
+        b.exitReason = document.getElementById('te-reason').value || 'deguste';
+        b.tastedAt = document.getElementById('te-date').value || todayISO();
+        b.tastingRating = rVal !== '' ? Math.max(0, Math.min(5, Number(rVal))) : null;
+        b.tastingOccasion = document.getElementById('te-occasion').value.trim();
+        b.tastingNotes = document.getElementById('te-notes').value.trim();
+        saveState(); renderAll(); openTastedDetail(b.id);
+        toast('💾 Carnet de dégustation mis à jour');
+      }
+
+      function restoreTasted(id) {
+        const idx = state.tasted.findIndex(x => x.id === id);
+        if (idx === -1) return;
+        const src = state.tasted[idx];
+        let targetCave = src.prevCaveId || src.caveId || 'essentiel_b';
+        let targetSlot = src.prevSlot || src.slot || '';
+        const slotValid = targetCave === 'ambiant' ? AMB_SLOTS.some(s => s.code === targetSlot) : ALL_ECV.includes(targetSlot);
+        const slotTaken = state.bottles.some(x => x.caveId === targetCave && x.slot === targetSlot);
+        if (!slotValid || slotTaken) {
+          const a = autoAssignSlot(src.type, src, targetCave, null);
+          if (!a) return toast('⚠️ Plus aucune place libre dans les caves (48/48)');
+          targetCave = a.caveId; targetSlot = a.slot;
+        }
+        const restored = Object.assign({}, src, { caveId: targetCave, slot: targetSlot });
+        delete restored.prevCaveId; delete restored.prevSlot;
+        delete restored.exitReason; delete restored.tastedAt;
+        delete restored.tastingRating; delete restored.tastingOccasion; delete restored.tastingNotes;
+        state.tasted.splice(idx, 1);
+        state.bottles.push(restored);
+        saveState(); closeModals(); renderAll();
+        toast('↩️ ' + restored.domain + ' remise en stock en ' + targetSlot);
       }
 
       async function duplicateBottle(id, qty) {
@@ -2671,7 +2977,7 @@
       }
 
       async function openLB(id) {
-        const b = id === 'form' ? { id: 'form', type: document.getElementById('f-type').value, domain: document.getElementById('f-domain').value || 'Aperçu', country: document.getElementById('f-country').value || 'FR', isNV: fIsNV, vintage: fIsNV ? 'NM' : document.getElementById('f-vintage').value, photoThumb: fThumb } : state.bottles.find(x => x.id === id);
+        const b = id === 'form' ? { id: 'form', type: document.getElementById('f-type').value, domain: document.getElementById('f-domain').value || 'Aperçu', country: document.getElementById('f-country').value || 'FR', isNV: fIsNV, vintage: fIsNV ? 'NM' : document.getElementById('f-vintage').value, photoThumb: fThumb } : (state.bottles.find(x => x.id === id) || state.tasted.find(x => x.id === id));
         if (!b) return;
         const hd = id === 'form' ? fHD : await safeIDB.get(b.id);
         const src = hd || b.photoThumb;
@@ -2698,6 +3004,10 @@
 
         if (act === 'tab') switchTab(val);
         else if (act === 'set-view') { viewMode = val; renderCave(); }
+        else if (act === 'set-stock-view') { stockView = val || 'active'; renderStock(); }
+        else if (act === 'set-tasted-reason') { tastedFilters.reason = val || ''; renderTasted(); }
+        else if (act === 'set-tasted-type') { tastedFilters.type = val || ''; renderTasted(); }
+        else if (act === 'reset-tasted-filters') { tastedFilters.q = ''; tastedFilters.reason = ''; tastedFilters.type = ''; document.getElementById('tasted-q').value = ''; renderTasted(); }
         else if (act === 'set-map-tab') { mapTab = val; mapPin = null; atlasScale = 1; atlasX = 0; atlasY = 0; renderCarte(); }
         else if (act === 'set-type') { filters.type = val || ''; renderCave(); renderStock(); renderCarte(); }
         else if (act === 'set-cave-f') { filters.cave = val || 'all'; renderStock(); }
@@ -2715,6 +3025,17 @@
         else if (act === 'open-add') { closeModals(); openForm(null, null, null); }
         else if (act === 'add-slot') openForm(null, el.dataset.slot, el.dataset.cave);
         else if (act === 'detail') openDetail(id);
+        else if (act === 'open-taste') openDetail(id, true);
+        else if (act === 'toggle-taste') document.getElementById('taste-panel').classList.toggle('open');
+        else if (act === 'confirm-taste') exitBottleToTasted(id);
+        else if (act === 'tasted-detail') openTastedDetail(id);
+        else if (act === 'save-tasted') saveTastedEdit(id);
+        else if (act === 'restore-tasted') restoreTasted(id);
+        else if (act === 'del-tasted') {
+          if (confirmKey !== 'delt:' + id) { confirmKey = 'delt:' + id; el.textContent = '⚠️ Confirmer ?'; return; }
+          state.tasted = state.tasted.filter(x => x.id !== id); await safeIDB.del(id);
+          saveState(); closeModals(); renderAll(); toast('🗑️ Supprimée de l'historique');
+        }
         else if (act === 'edit') { closeModals(); openForm(id, null, null); }
         else if (act === 'ai-autofill') await aiAutofillByName();
         else if (act === 'toggle-nm') { setFormNV(fIsNV ? YEAR - 3 : 'NM'); updateFormPreview(); }
@@ -2816,9 +3137,9 @@
         else if (act === 'export-lite') { downloadFile('ma-cave-leger.json', JSON.stringify(state, null, 2), 'application/json'); toast('📄 Export léger téléchargé'); }
         else if (act === 'export-hd') {
           const allHd = await safeIDB.getAll(), hdPhotos = {};
-          state.bottles.forEach(b => { if (allHd[b.id]) hdPhotos[b.id] = allHd[b.id]; });
+          state.bottles.concat(state.tasted).forEach(b => { if (allHd[b.id]) hdPhotos[b.id] = allHd[b.id]; });
           downloadFile('ma-cave-complet-hd.json', JSON.stringify(Object.assign({}, state, { hdPhotos })), 'application/json');
-          document.getElementById('export-info').textContent = '✅ ' + state.bottles.length + ' fiche(s) + ' + Object.keys(hdPhotos).length + ' photo(s) HD exportées.';
+          document.getElementById('export-info').textContent = '✅ ' + state.bottles.length + ' en stock + ' + state.tasted.length + ' dégustée(s) + ' + Object.keys(hdPhotos).length + ' photo(s) HD exportées.';
           toast('💾 Export Complet HD téléchargé');
         }
         else if (act === 'import-json') document.getElementById('inImportJson').click();
@@ -2843,7 +3164,7 @@
           const k = 'clr:' + val;
           if (confirmKey !== k) { confirmKey = k; renderDonnees(); return; }
           confirmKey = null;
-          if (val === 'all') { state.bottles = []; await safeIDB.clearAll(); }
+          if (val === 'all') { for (const b of state.bottles) await safeIDB.del(b.id); state.bottles = []; if (!state.tasted.length) await safeIDB.clearAll(); }
           else {
             for (const b of state.bottles.filter(x => x.caveId === val)) await safeIDB.del(b.id);
             state.bottles = state.bottles.filter(x => x.caveId !== val);
@@ -2882,6 +3203,8 @@
         document.getElementById('stock-f-mat').addEventListener('change', e => { filters.maturity = e.target.value; renderStock(); });
         document.getElementById('stock-q').addEventListener('input', e => { filters.q = e.target.value.toLowerCase().trim(); renderStock(); });
         document.getElementById('stock-sort').addEventListener('change', renderStock);
+        document.getElementById('tasted-q').addEventListener('input', e => { tastedFilters.q = e.target.value.toLowerCase().trim(); renderTasted(); });
+        document.getElementById('tasted-sort').addEventListener('change', renderTasted);
 
         document.getElementById('api-model-sel').addEventListener('change', e => {
           prefModel = e.target.value || 'auto'; safeStorage.set(PREF_M_K, prefModel);
