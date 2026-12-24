@@ -148,6 +148,18 @@
       border-radius: 11px; padding: 8px 4px; font-size: 11px; font-weight: 800; cursor: pointer; text-align: center;
     }
     .sw-btn.active { background: linear-gradient(135deg, rgba(212, 175, 55, 0.22), rgba(159, 18, 57, 0.32)); border-color: var(--gold); color: var(--gold-l); }
+    .sw-pct { font-size: 9.5px; opacity: 0.85; font-weight: 800; }
+    .sw-prog {
+      display: block; width: calc(100% - 4px); height: 5px; margin: 5px auto 0;
+      background: rgba(255, 255, 255, 0.1); border-radius: 999px; overflow: hidden;
+    }
+    .sw-prog-fill {
+      display: block; height: 100%; width: 0%; border-radius: 999px;
+      transition: width 0.28s ease;
+    }
+    .sw-prog-ecv { background: linear-gradient(90deg, #0ea5e9, #38bdf8); }
+    .sw-prog-amb { background: linear-gradient(90deg, #b08658, #d9b082); }
+    .sw-prog-both { background: linear-gradient(90deg, var(--gold), var(--gold-l)); }
 
     .shrine {
       background: #121318; border: 1px solid var(--gold-b); border-radius: 16px;
@@ -410,9 +422,9 @@
     <!-- TAB 1: CAVES -->
     <section id="tab-cave" class="tab-panel active">
       <div class="switcher">
-        <button type="button" class="sw-btn active" id="sw-essentiel_b" data-act="set-view" data-val="essentiel_b">❄️ Essentiel B<br><span id="cnt-ecv">(0/36)</span></button>
-        <button type="button" class="sw-btn" id="sw-ambiant" data-act="set-view" data-val="ambiant">🪵 Casier Ambiant<br><span id="cnt-amb">(0/12)</span></button>
-        <button type="button" class="sw-btn" id="sw-both" data-act="set-view" data-val="both">🏠 Les 2 caves<br><span id="cnt-both">(0/48)</span></button>
+        <button type="button" class="sw-btn active" id="sw-essentiel_b" data-act="set-view" data-val="essentiel_b">❄️ Essentiel B<br><span id="cnt-ecv">(0/36)</span> <span class="sw-pct" id="pct-ecv">0%</span><span class="sw-prog"><span class="sw-prog-fill sw-prog-ecv" id="bar-ecv"></span></span></button>
+        <button type="button" class="sw-btn" id="sw-ambiant" data-act="set-view" data-val="ambiant">🪵 Casier Ambiant<br><span id="cnt-amb">(0/12)</span> <span class="sw-pct" id="pct-amb">0%</span><span class="sw-prog"><span class="sw-prog-fill sw-prog-amb" id="bar-amb"></span></span></button>
+        <button type="button" class="sw-btn" id="sw-both" data-act="set-view" data-val="both">🏠 Les 2 caves<br><span id="cnt-both">(0/48)</span> <span class="sw-pct" id="pct-both">0%</span><span class="sw-prog"><span class="sw-prog-fill sw-prog-both" id="bar-both"></span></span></button>
       </div>
 
       <div class="chips" id="cave-type-chips"></div>
@@ -1476,9 +1488,18 @@
         const ecv = state.bottles.filter(b => b.caveId === 'essentiel_b');
         const amb = state.bottles.filter(b => b.caveId === 'ambiant');
         document.getElementById('hdr-count').textContent = state.bottles.length + ' / 48 btl';
+        const ecvPct = Math.min(100, Math.round((ecv.length / 36) * 100));
+        const ambPct = Math.min(100, Math.round((amb.length / 12) * 100));
+        const bothPct = Math.min(100, Math.round((state.bottles.length / 48) * 100));
         document.getElementById('cnt-ecv').textContent = '(' + ecv.length + '/36)';
         document.getElementById('cnt-amb').textContent = '(' + amb.length + '/12)';
         document.getElementById('cnt-both').textContent = '(' + state.bottles.length + '/48)';
+        document.getElementById('pct-ecv').textContent = ecvPct + '%';
+        document.getElementById('pct-amb').textContent = ambPct + '%';
+        document.getElementById('pct-both').textContent = bothPct + '%';
+        document.getElementById('bar-ecv').style.width = ecvPct + '%';
+        document.getElementById('bar-amb').style.width = ambPct + '%';
+        document.getElementById('bar-both').style.width = bothPct + '%';
         document.getElementById('amb-badge').textContent = amb.length + ' / 12';
         document.getElementById('led-temp').textContent = state.temp + '°C';
 
