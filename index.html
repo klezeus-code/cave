@@ -200,16 +200,34 @@
     .zone5 { border-top: 1px solid #22242c; padding-top: 8px; margin-top: 4px; }
     .zone5-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
     .h-slot {
-      width: 100%; height: 32px; border-radius: 7px; border: 1px dashed rgba(255, 255, 255, 0.18);
+      width: 100%; height: 36px; border-radius: 7px; border: 1px dashed rgba(255, 255, 255, 0.18);
       background: #17181d; color: rgba(255, 255, 255, 0.4); font-size: 10px; font-weight: 700;
       display: flex; align-items: center; padding: 0 6px; gap: 5px; cursor: pointer; text-align: left; overflow: hidden;
     }
-    .h-slot.filled { border-style: solid; border-color: rgba(255, 255, 255, 0.24); background: #1c1d22; color: var(--text); }
+    .h-slot.filled {
+      border: none; background: transparent; padding: 0; gap: 0;
+      color: var(--text); overflow: visible;
+    }
+    .h-slot.filled:active { transform: scale(0.98); }
     .h-slot.dimmed { opacity: 0.16; }
-    .h-neck { width: 10px; height: 18px; border-radius: 3px; flex-shrink: 0; }
-    .h-info { min-width: 0; flex: 1; line-height: 1.15; }
-    .h-app { font-size: 9.5px; font-weight: 800; color: var(--gold-l); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .h-dom { font-size: 8.5px; color: #d4d4d8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .h-bottle-head { width: 38px; height: 34px; flex-shrink: 0; display: block; }
+    .h-bottle-body {
+      position: relative; flex: 1; min-width: 0; height: 34px; margin-left: -1px;
+      border-radius: 0 7px 7px 0; padding: 0 7px 0 4px;
+      display: flex; align-items: center; overflow: hidden;
+      background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.06) 28%, rgba(0, 0, 0, 0) 58%, rgba(0, 0, 0, 0.26) 100%);
+      box-shadow: inset -3px 0 0 rgba(0, 0, 0, 0.22);
+    }
+    .h-bottle-body::before {
+      content: ""; position: absolute; top: 2.8px; left: 0; right: 6px; height: 1.4px;
+      background: rgba(255, 255, 255, 0.36); border-radius: 1px; pointer-events: none;
+    }
+    .h-bottle-body.champ-ring {
+      box-shadow: inset 0 1.5px 0 #d4af37, inset 0 -1.5px 0 #d4af37, inset -3px 0 0 #d4af37;
+    }
+    .h-info { min-width: 0; flex: 1; line-height: 1.15; position: relative; z-index: 1; }
+    .h-app { font-size: 9.5px; font-weight: 900; color: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .h-dom { font-size: 8.5px; font-weight: 700; color: inherit; opacity: 0.82; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     /* Casier Ambiant */
     .oak-outer {
@@ -1499,7 +1517,25 @@
               const b = byE[c];
               if (b) {
                 const t = getType(b.type), dim = fc > 0 && !matchesFilters(b, false);
-                return '<button type="button" class="h-slot filled' + (dim ? ' dimmed' : '') + '" data-act="detail" data-id="' + esc(b.id) + '"><span class="h-neck" style="background:' + t.color + '"></span><div class="h-info"><div class="h-app">' + esc(b.appellation) + ' ' + esc(fmtV(b)) + '</div><div class="h-dom">' + esc(b.domain) + '</div></div></button>';
+                const gid = 'hb-' + c;
+                const capStroke = t.ring ? '#d4af37' : 'rgba(0,0,0,0.28)';
+                const svg = '<svg class="h-bottle-head" viewBox="0 0 38 34" aria-hidden="true">' +
+                  '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1">' +
+                  '<stop offset="0%" stop-color="#ffffff" stop-opacity="0.28"/>' +
+                  '<stop offset="28%" stop-color="#ffffff" stop-opacity="0.06"/>' +
+                  '<stop offset="58%" stop-color="#000000" stop-opacity="0"/>' +
+                  '<stop offset="100%" stop-color="#000000" stop-opacity="0.26"/>' +
+                  '</linearGradient></defs>' +
+                  '<rect x="0.5" y="10" width="3.5" height="14" rx="1.4" fill="' + (t.ring ? '#d4af37' : t.color) + '"/>' +
+                  '<rect x="0.5" y="10" width="3.5" height="14" rx="1.4" fill="rgba(0,0,0,0.22)"/>' +
+                  '<path d="M 3 11.5 L 16 11.5 C 23 11.5 25 0 38 0 L 38 34 C 25 34 23 22.5 16 22.5 L 3 22.5 Z" fill="' + t.color + '"/>' +
+                  '<rect x="3" y="11.5" width="9.5" height="11" fill="' + (t.ring ? 'rgba(212,175,55,0.42)' : 'rgba(0,0,0,0.16)') + '"/>' +
+                  '<path d="M 3 11.5 L 16 11.5 C 23 11.5 25 0 38 0 L 38 34 C 25 34 23 22.5 16 22.5 L 3 22.5 Z" fill="url(#' + gid + ')"/>' +
+                  '<line x1="12.5" y1="11.5" x2="12.5" y2="22.5" stroke="' + capStroke + '" stroke-width="1.6"/>' +
+                  '<path d="M 5 13.5 L 16 13.5 C 22 13.5 25 3.5 38 3.5" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1.4" stroke-linecap="round"/>' +
+                  (t.ring ? '<path d="M 3 11.5 L 16 11.5 C 23 11.5 25 0.75 38 0.75 M 3 22.5 L 16 22.5 C 23 22.5 25 33.25 38 33.25" fill="none" stroke="#d4af37" stroke-width="1.5"/>' : '') +
+                  '</svg>';
+                return '<button type="button" class="h-slot filled' + (dim ? ' dimmed' : '') + '" data-act="detail" data-id="' + esc(b.id) + '">' + svg + '<div class="h-bottle-body' + (t.ring ? ' champ-ring' : '') + '" style="background-color:' + t.color + ';color:' + t.text + ';"><div class="h-info"><div class="h-app">' + esc(b.appellation) + ' ' + esc(fmtV(b)) + '</div><div class="h-dom">' + esc(b.domain) + '</div></div></div></button>';
               }
               return '<button type="button" class="h-slot" data-act="add-slot" data-cave="essentiel_b" data-slot="' + c + '">＋ ' + c + '</button>';
             };
