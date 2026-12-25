@@ -382,6 +382,45 @@
     .pill-tasted { background: rgba(159, 18, 57, 0.28); color: #fecdd3; border: 1px solid rgba(244, 63, 94, 0.45); }
     .stock-item-tasted { border-color: rgba(212, 175, 55, 0.28); background: linear-gradient(145deg, #18131a, var(--card)); }
     .tasted-note { margin-top: 5px; padding: 5px 7px; border-left: 2.5px solid var(--gold); background: rgba(212, 175, 55, 0.08); border-radius: 5px; font-size: 11px; color: #f3e8d2; }
+
+    /* Phases de vieillissement */
+    .aging-preview {
+      width: 100%; text-align: left; cursor: pointer; display: block;
+      background: linear-gradient(135deg, rgba(20, 22, 29, 0.96), rgba(30, 33, 43, 0.9));
+      border: 1px solid var(--gold-b); border-radius: 12px; padding: 9px 10px; margin-bottom: 10px;
+      color: var(--text); font-family: inherit;
+    }
+    .aging-preview:active { transform: scale(0.99); }
+    .aging-mini-bar {
+      position: relative; display: flex; height: 7px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08); margin: 7px 0 5px; overflow: visible;
+    }
+    .aging-mini-seg { height: 100%; }
+    .aging-mini-seg:first-child { border-radius: 999px 0 0 999px; }
+    .aging-mini-seg:last-of-type { border-radius: 0 999px 999px 0; }
+    .aging-mini-dot {
+      position: absolute; top: 50%; width: 13px; height: 13px; border-radius: 50%;
+      background: #15171d; border: 2.5px solid #fff; transform: translate(-50%, -50%);
+      box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.55); pointer-events: none;
+    }
+    .aging-chart-box {
+      background: #101218; border: 1px solid var(--border); border-radius: 14px;
+      padding: 8px 6px 6px; margin-bottom: 12px;
+    }
+    .aging-chart-svg { width: 100%; height: auto; display: block; overflow: visible; }
+    .aging-phase-card {
+      background: #12141b; border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 11px; margin-bottom: 8px; transition: border-color 0.2s;
+    }
+    .aging-phase-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
+    .aging-phase-title { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; color: var(--text); }
+    .aging-phase-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .aging-phase-years { font-size: 11.5px; font-weight: 800; color: var(--muted); white-space: nowrap; }
+    .aging-phase-desc { font-size: 12px; color: #cbd5e1; line-height: 1.45; margin: 0; }
+    .aging-now-pill {
+      font-size: 9.5px; font-weight: 800; padding: 1.5px 7px; border-radius: 999px;
+      display: inline-flex; align-items: center;
+    }
     .nm-btn { background: var(--elev); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: 11.5px; font-weight: 800; color: var(--muted); cursor: pointer; }
     .nm-btn.active { background: rgba(212, 175, 55, 0.22); border-color: var(--gold); color: var(--gold-l); }
     .alert-box { background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.5); border-radius: 10px; padding: 9px; margin-bottom: 10px; font-size: 12px; color: #fde68a; }
@@ -769,6 +808,20 @@
         <button type="button" class="modal-x" data-act="close-modals">✕</button>
       </div>
       <div id="det-body"></div>
+    </div>
+  </div>
+
+  <!-- Modal Phases de vieillissement -->
+  <div class="modal-bg" id="m-aging" data-bg="aging" style="z-index:90;">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div>
+          <strong style="color:var(--gold-l);font-size:15px;">📈 Les phases de vieillissement</strong>
+          <div class="muted" id="aging-sub" style="font-size:11px;margin-top:2px;"></div>
+        </div>
+        <button type="button" class="modal-x" data-act="close-aging">✕</button>
+      </div>
+      <div id="aging-body"></div>
     </div>
   </div>
 
@@ -2781,6 +2834,182 @@
         toast(existing ? '✅ Bouteille mise à jour' : '✅ Placée en ' + rec.slot);
       }
 
+      /* PHASES DE VIEILLISSEMENT */
+      const AGING_META = {
+        jeunesse: {
+          key: 'jeunesse', label: 'Jeunesse', color: '#f59e0b', bg: 'rgba(245, 158, 11, 0.14)',
+          desc: 'Dans cette phase, le vin est généralement frais, fruité et plein de vitalité. Les tanins peuvent être robustes et les arômes primaires sont bien présents.'
+        },
+        maturite: {
+          key: 'maturite', label: 'Maturité', color: '#3b82f6', bg: 'rgba(59, 130, 246, 0.14)',
+          desc: 'Le vin entre dans une phase de maturité où les arômes commencent à se développer et les tanins s\'adoucissent. Les saveurs deviennent plus complexes et les notes secondaires émergent.'
+        },
+        apogee: {
+          key: 'apogee', label: 'Apogée', color: '#10b981', bg: 'rgba(16, 185, 129, 0.14)',
+          desc: 'C\'est le moment où le vin atteint son plein potentiel. Les arômes et les saveurs sont harmonieusement intégrés, les tanins sont soyeux et le vin offre une expérience sensorielle riche et équilibrée.'
+        },
+        declin: {
+          key: 'declin', label: 'Déclin', color: '#f87171', bg: 'rgba(248, 113, 113, 0.14)',
+          desc: 'Le vin a dépassé son pic de garde : le fruit s\'estompe progressivement au profit de notes tertiaires évoluées. Il est conseillé de le déguster rapidement.'
+        }
+      };
+
+      function calcAgingPhases(b) {
+        const nv = isNV(b);
+        const v = !nv && Number(b.vintage) ? Math.round(Number(b.vintage)) : null;
+        let df = Number(b.drinkFrom || b.peakStart) || (v ? v + 2 : YEAR);
+        let dt = Number(b.drinkTo || b.peakEnd) || (df + 6);
+        if (dt < df + 2) dt = df + 2;
+        let pk = Number(b.peakYear) || Math.round((df + dt) / 2);
+        if (pk < df + 1) pk = df + 1;
+        if (pk > dt - 1) pk = dt - 1;
+
+        const y0 = (v && v < df) ? v : (df - Math.max(2, Math.round((dt - df) * 0.3)));
+        const y1 = Math.max(y0 + 1, df);
+        const y2 = Math.max(y1 + 1, Math.min(pk, Math.round((y1 + pk) / 2)));
+        const y3 = Math.max(y2 + 1, Math.min(dt, pk + Math.max(1, Math.round((dt - pk) * 0.35))));
+        const y4 = Math.max(y3 + 2, dt + 1);
+        const peakDisplay = Math.max(y2, Math.min(y3 - 1, pk));
+
+        const nowDate = new Date();
+        const nowFrac = nowDate.getFullYear() + (nowDate.getMonth() + 0.5) / 12;
+        let activeKey = 'apogee';
+        if (YEAR < y1) activeKey = 'jeunesse';
+        else if (YEAR < y2) activeKey = 'maturite';
+        else if (YEAR < y3) activeKey = 'apogee';
+        else activeKey = 'declin';
+
+        const fmtSpan = (a, z) => (z <= a ? String(a) : (a + ' - ' + z));
+        const phases = [
+          Object.assign({}, AGING_META.jeunesse, { start: y0, end: y1, range: fmtSpan(y0, y1 - 1) }),
+          Object.assign({}, AGING_META.maturite, { start: y1, end: y2, range: fmtSpan(y1, y2 - 1) }),
+          Object.assign({}, AGING_META.apogee, { start: y2, end: y3, range: fmtSpan(y2, y3 - 1) }),
+          Object.assign({}, AGING_META.declin, { start: y3, end: y4, range: fmtSpan(y3, y4) })
+        ];
+        return { nv, y0, y1, y2, y3, y4, peakYear: peakDisplay, nowFrac, activeKey, activePhase: AGING_META[activeKey], phases };
+      }
+
+      function agingPreviewHtml(b) {
+        const ag = calcAgingPhases(b);
+        const span = Math.max(1, ag.y4 - ag.y0);
+        const nowPct = Math.max(3, Math.min(97, ((ag.nowFrac - ag.y0) / span) * 100));
+        const segs = ag.phases.map(p => '<span class="aging-mini-seg" style="width:' + (((p.end - p.start) / span) * 100).toFixed(1) + '%;background:' + p.color + ';"></span>').join('');
+        return '<button type="button" class="aging-preview" data-act="open-aging" data-id="' + esc(b.id) + '">' +
+          '<div class="row-between"><strong style="font-size:12px;color:var(--gold-l);">📈 Phases de vieillissement</strong>' +
+          '<div class="row" style="gap:5px;"><span class="aging-now-pill" style="background:' + ag.activePhase.bg + ';color:' + ag.activePhase.color + ';border:1px solid ' + ag.activePhase.color + ';">● ' + esc(ag.activePhase.label) + '</span><span class="muted" style="font-size:11px;font-weight:800;">Détails ›</span></div></div>' +
+          '<div class="aging-mini-bar">' + segs + '<span class="aging-mini-dot" style="left:' + nowPct.toFixed(1) + '%;border-color:' + ag.activePhase.color + ';"></span></div>' +
+          '<div class="row-between muted" style="font-size:10px;font-weight:700;"><span>' + ag.y0 + '</span><span style="color:#10b981;">Apogée ' + ag.peakYear + '</span><span>' + ag.y4 + '</span></div>' +
+          '</button>';
+      }
+
+      function buildAgingChartSVG(b, ag) {
+        const W = 340, padL = 16, padR = 16, plotW = W - padL - padR;
+        const yTop = 52, yLeft = 112, yRight = 104, yBase = 152, barY = 160;
+        const span = Math.max(1, ag.y4 - ag.y0);
+        const xOf = yr => padL + ((yr - ag.y0) / span) * plotW;
+
+        const peakFrac = ag.y2 + (ag.y3 - ag.y2) * 0.62;
+        const xPeak = xOf(peakFrac);
+        const curveY = x => {
+          if (x <= xPeak) {
+            const u = Math.max(0, Math.min(1, (xPeak - x) / Math.max(1, xPeak - padL)));
+            return yTop + (yLeft - yTop) * Math.pow(u, 1.72);
+          }
+          const u = Math.max(0, Math.min(1, (x - xPeak) / Math.max(1, (padL + plotW) - xPeak)));
+          return yTop + (yRight - yTop) * Math.pow(u, 1.72);
+        };
+
+        const ptsFor = (xA, xB) => {
+          const steps = Math.max(6, Math.ceil((xB - xA) / 4));
+          const pts = [];
+          for (let i = 0; i <= steps; i++) {
+            const x = xA + ((xB - xA) * i) / steps;
+            pts.push([x, curveY(x)]);
+          }
+          return pts;
+        };
+
+        let defs = '<defs>';
+        let areas = '', strokes = '', barSegs = '';
+        ag.phases.forEach((p, idx) => {
+          const gid = 'agf-' + idx;
+          defs += '<linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1">' +
+            '<stop offset="0%" stop-color="' + p.color + '" stop-opacity="0.34"/>' +
+            '<stop offset="100%" stop-color="' + p.color + '" stop-opacity="0.02"/>' +
+            '</linearGradient>';
+          const xA = xOf(p.start), xB = xOf(p.end);
+          const pts = ptsFor(xA, xB);
+          const lineD = pts.map((pt, i) => (i === 0 ? 'M ' : 'L ') + pt[0].toFixed(1) + ' ' + pt[1].toFixed(1)).join(' ');
+          const areaD = lineD + ' L ' + xB.toFixed(1) + ' ' + yBase + ' L ' + xA.toFixed(1) + ' ' + yBase + ' Z';
+          areas += '<path d="' + areaD + '" fill="url(#' + gid + ')"/>';
+          strokes += '<path d="' + lineD + '" fill="none" stroke="' + p.color + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>';
+          barSegs += '<rect x="' + xA.toFixed(1) + '" y="' + barY + '" width="' + Math.max(1, xB - xA).toFixed(1) + '" height="6" fill="' + p.color + '"/>';
+        });
+        defs += '</defs>';
+
+        const nowClamped = Math.max(ag.y0, Math.min(ag.y4, ag.nowFrac));
+        const xNow = xOf(nowClamped), yNow = curveY(xNow);
+        const pillW = 68, pillX = Math.max(6, Math.min(W - pillW - 6, xNow - pillW / 2));
+
+        const pkW = 54, pkH = 34;
+        let pkX = xPeak - pkW / 2 + 10;
+        pkX = Math.max(padL + 6, Math.min(W - padR - pkW - 4, pkX));
+        const pkY = yTop + 6;
+
+        const ticks = [ag.y0, ag.y1, ag.y2, ag.y3, ag.y4];
+        let ticksSvg = '';
+        let lastLblX = -999;
+        ticks.forEach((yr, idx) => {
+          const tx = xOf(yr);
+          ticksSvg += '<line x1="' + tx.toFixed(1) + '" y1="' + (barY - 5) + '" x2="' + tx.toFixed(1) + '" y2="' + (barY + 11) + '" stroke="#9ca3af" stroke-width="1.2"/>';
+          const isEdge = idx === 0 || idx === ticks.length - 1;
+          if (isEdge || (tx - lastLblX >= 32 && (xOf(ag.y4) - tx >= 28 || isEdge))) {
+            const anchor = idx === 0 ? 'start' : (idx === ticks.length - 1 ? 'end' : 'middle');
+            ticksSvg += '<text x="' + tx.toFixed(1) + '" y="' + (barY + 24) + '" text-anchor="' + anchor + '" font-size="10.5" font-weight="700" fill="#d4d4d8">' + yr + '</text>';
+            lastLblX = tx;
+          }
+        });
+
+        return '<svg class="aging-chart-svg" viewBox="0 0 ' + W + ' 192" role="img" aria-label="Courbe des phases de vieillissement">' +
+          defs + areas + strokes +
+          '<line x1="' + xNow.toFixed(1) + '" y1="26" x2="' + xNow.toFixed(1) + '" y2="' + (barY + 2) + '" stroke="#cbd5e1" stroke-opacity="0.7" stroke-width="1.3" stroke-dasharray="3 3"/>' +
+          '<rect x="' + pillX.toFixed(1) + '" y="4" width="' + pillW + '" height="20" rx="10" fill="#232735" stroke="rgba(212,175,55,0.55)" stroke-width="1"/>' +
+          '<text x="' + (pillX + pillW / 2).toFixed(1) + '" y="17.5" text-anchor="middle" font-size="9.5" font-weight="800" fill="#f5efe6">Aujourd\'hui</text>' +
+          '<rect x="' + pkX.toFixed(1) + '" y="' + pkY.toFixed(1) + '" width="' + pkW + '" height="' + pkH + '" rx="7" fill="#181b24" stroke="rgba(16,185,129,0.65)" stroke-width="1"/>' +
+          '<text x="' + (pkX + pkW / 2).toFixed(1) + '" y="' + (pkY + 14).toFixed(1) + '" text-anchor="middle" font-size="11" font-weight="900" fill="#ffffff">' + ag.peakYear + '</text>' +
+          '<text x="' + (pkX + pkW / 2).toFixed(1) + '" y="' + (pkY + 26.5).toFixed(1) + '" text-anchor="middle" font-size="9.5" font-weight="700" fill="#6ee7b7">Apogée</text>' +
+          '<circle cx="' + xNow.toFixed(1) + '" cy="' + yNow.toFixed(1) + '" r="5.5" fill="#15171d" stroke="' + ag.activePhase.color + '" stroke-width="2.8"/>' +
+          '<rect x="' + padL + '" y="' + barY + '" width="' + plotW + '" height="6" fill="#1e212b"/>' +
+          barSegs + ticksSvg +
+          '</svg>';
+      }
+
+      function openAgingModal(id) {
+        const b = state.bottles.find(x => x.id === id) || state.tasted.find(x => x.id === id);
+        if (!b) return;
+        const ag = calcAgingPhases(b);
+        document.getElementById('aging-sub').textContent = b.domain + ' · ' + b.appellation + ' (' + fmtV(b) + ')';
+        const cards = ag.phases.map(p => {
+          const isCur = p.key === ag.activeKey;
+          const cardStyle = isCur ? 'border-color:' + p.color + ';background:' + p.bg + ';box-shadow:0 0 0 1px ' + p.color + ';' : '';
+          return '<div class="aging-phase-card" style="' + cardStyle + '">' +
+            '<div class="aging-phase-head">' +
+            '<div class="aging-phase-title"><span class="aging-phase-dot" style="background:' + p.color + ';"></span><span>' + esc(p.label) + '</span>' +
+            (isCur ? '<span class="aging-now-pill" style="background:' + p.bg + ';color:' + p.color + ';border:1px solid ' + p.color + ';">Aujourd\'hui</span>' : '') +
+            '</div>' +
+            '<span class="aging-phase-years">' + esc(p.range) + '</span>' +
+            '</div>' +
+            '<p class="aging-phase-desc">' + esc(p.desc) + '</p>' +
+            '</div>';
+        }).join('');
+
+        document.getElementById('aging-body').innerHTML =
+          '<div class="aging-chart-box">' + buildAgingChartSVG(b, ag) + '</div>' +
+          (ag.nv ? '<div class="muted" style="font-size:11px;margin:-4px 0 10px;text-align:center;">ℹ️ Vin non millésimé (NM) — courbe basée sur la fenêtre de garde renseignée (' + b.drinkFrom + '–' + b.drinkTo + ').</div>' : '') +
+          cards;
+        document.getElementById('m-aging').classList.add('open');
+      }
+
       /* DETAIL, DÉGUSTATION & DUPLICATE */
       function openDetail(id, autoTaste) {
         const b = state.bottles.find(x => x.id === id); if (!b) return;
@@ -2816,6 +3045,7 @@
           '<div class="row" style="gap:4px;margin-bottom:6px;"><span class="pill" style="background:' + t.color + ';color:' + t.text + ';">' + t.icon + ' ' + t.label + '</span><span class="pill ' + (b.caveId === 'ambiant' ? 'pill-amb' : 'pill-info') + '">📍 ' + esc(b.slot) + '</span>' + (b.internalScore ? '<span class="pill pill-warn">' + b.internalScore + '/100</span>' : '') + (b.abv ? '<span class="pill pill-info">' + b.abv + '%</span>' : '') + '</div>' +
           '<div class="muted" style="font-size:11.5px;">Garde : ' + b.drinkFrom + '–' + b.drinkTo + ' (Apogée ' + b.peakYear + ')</div>' +
           '<div class="muted" style="font-size:11.5px;">Service : ' + esc(b.serveTemp || t.serve) + ' · Carafage : ' + b.decantMin + ' min</div></div></div>' +
+          agingPreviewHtml(b) +
 
           (b.notes ? '<div class="card" style="padding:8px;margin-bottom:10px;font-size:12px;">📝 ' + esc(b.notes) + '</div>' : '') +
           '<button type="button" class="btn btn-wine" data-act="toggle-taste" style="width:100%;margin-bottom:8px;">🥂 Déguster / Sortir du stock</button>' +
@@ -2888,6 +3118,7 @@
           '</div>' +
           '<div class="muted" style="font-size:11px;">Acheté : <strong>' + fmtEur(fin.buy) + '</strong> · Cote sortie : <strong style="color:var(--gold-l);">' + fmtEur(fin.val) + '</strong></div>' +
           '</div></div>' +
+          agingPreviewHtml(b) +
 
           '<div class="card card-gold" style="padding:10px;margin-bottom:10px;">' +
           '<div style="font-size:12px;font-weight:800;color:var(--gold-l);margin-bottom:7px;">📝 Carnet de dégustation &amp; sortie</div>' +
@@ -2997,6 +3228,7 @@
 
       /* GLOBAL CLICK DELEGATION */
       document.addEventListener('click', async e => {
+        if (e.target.dataset.bg === 'aging') return document.getElementById('m-aging').classList.remove('open');
         if (e.target.dataset.bg === 'modal') return closeModals();
         if (e.target.dataset.bg === 'lightbox') return document.getElementById('lightbox').classList.remove('open');
         const el = e.target.closest('[data-act]'); if (!el) return;
@@ -3025,6 +3257,8 @@
         else if (act === 'open-add') { closeModals(); openForm(null, null, null); }
         else if (act === 'add-slot') openForm(null, el.dataset.slot, el.dataset.cave);
         else if (act === 'detail') openDetail(id);
+        else if (act === 'open-aging') openAgingModal(id);
+        else if (act === 'close-aging') document.getElementById('m-aging').classList.remove('open');
         else if (act === 'open-taste') openDetail(id, true);
         else if (act === 'toggle-taste') document.getElementById('taste-panel').classList.toggle('open');
         else if (act === 'confirm-taste') exitBottleToTasted(id);
