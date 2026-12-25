@@ -2619,7 +2619,7 @@
             freeTxt + '\nStock réel :\n' + inv + '\n\n' +
             'Donne UN conseil concret, utile et actionnable. Si tu proposes un déplacement (suggestedMove), utilise UNIQUEMENT un bottleId existant, son fromSlot exact, et un toSlot figurant dans les emplacements libres ci-dessus (sinon mets suggestedMove à null).\n' +
             'Réponds UNIQUEMENT en JSON valide : {"title":"Titre court","category":"Catégorie","summary":"Résumé 1-2 phrases","details":"Explication concrète","practicalTip":"Astuce pratique directe","bottleId":"id ou null","suggestedMove":{"bottleId":"id","fromSlot":"code","toSlot":"code libre","reason":"raison courte"} ou null,"followUpQuestion":"Question pour approfondir avec le Sommelier"}';
-          const res = await callGemini([{ text: prompt }], false);
+          const res = await callGemini([{ text: prompt }], false, true);
           const data = parseJsonObj(res.text);
           st.innerHTML = '';
           pushTip({
@@ -2750,13 +2750,16 @@
         return discoveredModels;
       }
 
-      async function callGemini(parts, useSearch) {
+      async function callGemini(parts, useSearch, expectJson) {
         const key = (safeStorage.get(API_KEY_K) || '').trim();
         if (!key) { const e = new Error('Clé API Gemini manquante (onglet ⚙️ Données).'); e.code = 'NO_KEY'; throw e; }
 
-        const tryOne = async model => {
+        const tryOne = async (model, allowJsonMime) => {
           const payload = { contents: [{ parts }] };
           if (useSearch) payload.tools = [{ google_search: {} }];
+          if (expectJson && !useSearch && allowJsonMime) {
+            payload.generationConfig = { responseMimeType: 'application/json', temperature: 0.2 };
+          }
           const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(key), {
             method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
           });
@@ -2766,10 +2769,22 @@
             const err = new Error(msg); err.status = res.status; throw err;
           }
           const data = await res.json();
-          const txt = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts.map(p => p.text || '').join('\n').trim();
+          const rawParts = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
+          const answerParts = rawParts.filter(p => !p.thought && typeof p.text === 'string');
+          const txt = (answerParts.length ? answerParts : rawParts).map(p => p.text || '').join('\n').trim();
           if (!txt) throw new Error('Réponse vide');
           activeModel = model; safeStorage.set(ACTIVE_M_K, model);
           return { text: txt, model, grounded: Boolean(useSearch) };
+        };
+
+        const runModel = async model => {
+          try { return await tryOne(model, true); }
+          catch (e) {
+            if (expectJson && !useSearch && e.status === 400 && /response_mime_type|json|generationConfig/i.test(e.message || '')) {
+              return await tryOne(model, false);
+            }
+            throw e;
+          }
         };
 
         const queue = [];
@@ -2780,7 +2795,7 @@
         const tried = new Set();
         for (const m of queue) {
           tried.add(m);
-          try { return await tryOne(m); }
+          try { return await runModel(m); }
           catch (e) {
             lastErr = e;
             if (e.status === 404 || e.status === 400 || /not found|no longer available/i.test(e.message)) { retryDiscover = true; continue; }
@@ -2791,17 +2806,130 @@
           const found = await discoverGeminiModels(key);
           for (const m of found) {
             if (tried.has(m)) continue;
-            try { return await tryOne(m); } catch (e) { lastErr = e; }
+            try { return await runModel(m); } catch (e) { lastErr = e; }
           }
         }
         throw lastErr || new Error('Aucun modèle Gemini disponible.');
       }
 
+      function repairJsonText(input) {
+        let s = String(input || '').trim();
+        /* 1. Supprimer les commentaires // et /* ... *\/ hors chaînes et normaliser les sauts de ligne dans les chaînes */
+        let out = '', inStr = false, escNext = false;
+        for (let i = 0; i < s.length; i++) {
+          const ch = s[i], nx = s[i + 1];
+          if (inStr) {
+            if (escNext) { out += ch; escNext = false; continue; }
+            if (ch === '\\') { out += ch; escNext = true; continue; }
+            if (ch === '"') { out += ch; inStr = false; continue; }
+            if (ch === '\r') continue;
+            if (ch === '\n') { out += '\\n'; continue; }
+            if (ch === '\t') { out += ' '; continue; }
+            out += ch;
+          } else {
+            if (ch === '/' && nx === '/') { while (i < s.length && s[i] !== '\n') i++; out += '\n'; continue; }
+            if (ch === '/' && nx === '*') { i += 2; while (i + 1 < s.length && !(s[i] === '*' && s[i + 1] === '/')) i++; i++; continue; }
+            if (ch === '"') { inStr = true; out += ch; continue; }
+            out += ch;
+          }
+        }
+        s = out;
+        /* 2. Insérer les virgules manquantes entre propriétés ou éléments de tableau sur des lignes successives */
+        s = s.replace(/("(?:\\.|[^"\\])*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|\btrue\b|\bfalse\b|\bnull\b|\}|\])([ \t]*\n[ \t]*)(?="(?:\\.|[^"\\])*"[ \t]*:)/g, '$1,$2');
+        s = s.replace(/("(?:\\.|[^"\\])*")([ \t]*\n[ \t]*)(?="(?:\\.|[^"\\])*"[ \t]*(?:[,\]\n]|$))/g, '$1,$2');
+        /* 3. Supprimer les virgules traînantes avant } ou ] */
+        s = s.replace(/,([ \t\r\n]*[}\]])/g, '$1');
+        /* 4. Échapper d'éventuels guillemets doubles non échappés à l'intérieur d'une valeur chaîne */
+        let fixed = '', open = false, escFlag = false;
+        for (let i = 0; i < s.length; i++) {
+          const ch = s[i];
+          if (!open) {
+            if (ch === '"') open = true;
+            fixed += ch;
+          } else {
+            if (escFlag) { fixed += ch; escFlag = false; continue; }
+            if (ch === '\\') { fixed += ch; escFlag = true; continue; }
+            if (ch === '"') {
+              let j = i + 1;
+              while (j < s.length && (s[j] === ' ' || s[j] === '\t' || s[j] === '\r' || s[j] === '\n')) j++;
+              const after = j < s.length ? s[j] : '';
+              if (after === '' || after === ',' || after === '}' || after === ']' || after === ':') {
+                open = false; fixed += ch;
+              } else {
+                fixed += '\\"';
+              }
+              continue;
+            }
+            fixed += ch;
+          }
+        }
+        s = fixed;
+        /* 5. Refermer proprement une chaîne ou structure tronquée */
+        if (open) s += '"';
+        s = s.replace(/,([ \t\r\n]*[}\]])/g, '$1').replace(/,[ \t\r\n]*$/, '');
+        const stack = [];
+        let str2 = false, esc2 = false;
+        for (let i = 0; i < s.length; i++) {
+          const ch = s[i];
+          if (str2) {
+            if (esc2) { esc2 = false; continue; }
+            if (ch === '\\') { esc2 = true; continue; }
+            if (ch === '"') str2 = false;
+          } else {
+            if (ch === '"') str2 = true;
+            else if (ch === '{') stack.push('}');
+            else if (ch === '[') stack.push(']');
+            else if ((ch === '}' || ch === ']') && stack.length && stack[stack.length - 1] === ch) stack.pop();
+          }
+        }
+        while (stack.length) s += stack.pop();
+        return s;
+      }
+
       function parseJsonObj(raw) {
-        const s = String(raw || '').replace(/```json|```/gi, '').trim();
-        const a = s.indexOf('{'), b = s.lastIndexOf('}');
-        if (a === -1 || b <= a) throw new Error('JSON invalide');
-        return JSON.parse(s.slice(a, b + 1));
+        const cleaned = String(raw || '').replace(/```(?:json)?/gi, '').trim();
+        const candidates = [];
+        /* Extraire les blocs { ... } équilibrés en ignorant les accolades dans les chaînes */
+        let depth = 0, start = -1, inS = false, escC = false;
+        for (let i = 0; i < cleaned.length; i++) {
+          const ch = cleaned[i];
+          if (inS) {
+            if (escC) { escC = false; continue; }
+            if (ch === '\\') { escC = true; continue; }
+            if (ch === '"') inS = false;
+          } else {
+            if (ch === '"') inS = true;
+            else if (ch === '{') { if (depth === 0) start = i; depth++; }
+            else if (ch === '}') {
+              depth--;
+              if (depth === 0 && start !== -1) {
+                candidates.push(cleaned.slice(start, i + 1));
+                start = -1;
+              }
+            }
+          }
+        }
+        const firstB = cleaned.indexOf('{'), lastB = cleaned.lastIndexOf('}');
+        if (firstB !== -1) {
+          const fallbackSlice = lastB > firstB ? cleaned.slice(firstB, lastB + 1) : cleaned.slice(firstB);
+          if (!candidates.includes(fallbackSlice)) candidates.push(fallbackSlice);
+        }
+        if (!candidates.length) throw new Error('Réponse IA sans données JSON exploitables.');
+
+        /* 1. Tentative directe JSON.parse sur chaque bloc (du plus grand au plus petit) */
+        const ordered = candidates.slice().sort((x, y) => y.length - x.length);
+        let lastErr = null;
+        for (const c of ordered) {
+          try { const obj = JSON.parse(c); if (obj && typeof obj === 'object') return obj; }
+          catch (e) { lastErr = e; }
+        }
+        /* 2. Tentative après réparation automatique (virgules manquantes, guillemets, troncature) */
+        for (const c of ordered) {
+          try { const obj = JSON.parse(repairJsonText(c)); if (obj && typeof obj === 'object') return obj; }
+          catch (e) { lastErr = e; }
+        }
+        console.error('JSON parse error:', lastErr, cleaned.slice(0, 800));
+        throw new Error('Format de réponse IA incomplet, veuillez réessayer.');
       }
 
       /* APPLY AI DATA TO FORM */
@@ -2868,7 +2996,7 @@
         try {
           let res;
           try { res = await callGemini([{ text: prompt }], true); }
-          catch (e1) { if (e1.code === 'NO_KEY') throw e1; res = await callGemini([{ text: prompt }], false); }
+          catch (e1) { if (e1.code === 'NO_KEY') throw e1; res = await callGemini([{ text: prompt }], false, true); }
           const info = parseJsonObj(res.text);
           applyAIFieldsToForm(info, res.model, res.grounded);
         } catch (err) {
@@ -2911,8 +3039,15 @@
           st.innerHTML = '<div class="alert-box">✨ Analyse Gemini Vision en cours...</div>';
           const b64 = res.ai.split(',')[1];
           const prompt = 'Analyse cette étiquette de vin (France, Europe ou Monde) et réponds UNIQUEMENT en JSON valide : ' + AI_BOTTLE_SCHEMA;
-          const out = await callGemini([{ text: prompt }, { inline_data: { mime_type: 'image/jpeg', data: b64 } }], false);
-          const info = parseJsonObj(out.text);
+          let out = await callGemini([{ text: prompt }, { inline_data: { mime_type: 'image/jpeg', data: b64 } }], false, true);
+          let info;
+          try {
+            info = parseJsonObj(out.text);
+          } catch (parseErr) {
+            const retryPrompt = prompt + '\nIMPORTANT : renvoie un objet JSON strict sur une seule ligne, sans texte autour et sans guillemets doubles dans les valeurs.';
+            out = await callGemini([{ text: retryPrompt }, { inline_data: { mime_type: 'image/jpeg', data: b64 } }], false, true);
+            info = parseJsonObj(out.text);
+          }
           applyAIFieldsToForm(info, out.model, false);
         } catch (err) {
           st.innerHTML = '<div class="alert-box">⚠️ Scan IA impossible (' + esc(err.message) + '). Photo conservée.</div>';
@@ -3003,8 +3138,8 @@
         }[vCode];
 
         const score = Math.max(1, Math.min(10, Math.round(Number(info.verdictScore) || (vCode === 'ACHETER' ? 8 : (vCode === 'A_REFLECHIR' ? 5 : 3)))));
-        const pros = Array.isArray(info.pros) ? info.pros.filter(Boolean) : [];
-        const cons = Array.isArray(info.cons) ? info.cons.filter(Boolean) : [];
+        const pros = Array.isArray(info.pros) ? info.pros.filter(Boolean) : (typeof info.pros === 'string' && info.pros.trim() ? [info.pros.trim()] : []);
+        const cons = Array.isArray(info.cons) ? info.cons.filter(Boolean) : (typeof info.cons === 'string' && info.cons.trim() ? [info.cons.trim()] : []);
         const matches = checkCellarMatches(info);
         const free = Math.max(0, 48 - state.bottles.length);
         const freeZones = getFreeSlotsByZone();
@@ -3034,7 +3169,7 @@
           '<div class="muted" style="font-size:11px;margin-bottom:5px;">🌍 ' + esc(info.country || 'France') + (info.region ? ' · ' + esc(info.region) : '') + (info.grapes ? ' · 🍇 ' + esc(info.grapes) : '') + '</div>' +
           '<div class="row" style="gap:4px;margin-bottom:4px;">' +
           '<span class="pill" style="background:' + t.color + ';color:' + t.text + ';">' + t.icon + ' ' + t.label + '</span>' +
-          (info.consumerRating ? '<span class="pill pill-warn">⭐ ' + Number(info.consumerRating).toFixed(1) + '/5</span>' : '') +
+          (isFinite(Number(String(info.consumerRating || '').replace(',', '.'))) && Number(String(info.consumerRating || '').replace(',', '.')) > 0 ? '<span class="pill pill-warn">⭐ ' + Number(String(info.consumerRating).replace(',', '.')).toFixed(1) + '/5</span>' : '') +
           (vqObj ? '<span class="pill pill-ok">' + vqObj.icon + ' Millésime ' + esc(vqObj.label) + '</span>' : '') +
           '<a class="btn btn-sm btn-vivino" href="' + vivUrl + '" target="_blank" rel="noopener noreferrer" style="padding:2px 7px;font-size:10px;">🍷 Vivino</a>' +
           '</div>' +
@@ -3118,9 +3253,18 @@
             'Analyse cette étiquette de vin (France, Europe ou Monde) et donne un VERDICT clair et honnête : ACHETER, A_REFLECHIR ou NE_PAS_ACHETER, avec les raisons précises (qualité du producteur/cuvée, qualité du millésime, rapport qualité/prix, potentiel de garde, intérêt pour sa cave). Sois direct et utile.\n' +
             'Réponds UNIQUEMENT en JSON valide respectant exactement ce schéma : ' + buySchema;
 
-          const out = await callGemini([{ text: prompt }, { inline_data: { mime_type: 'image/jpeg', data: b64 } }], false);
-          const info = parseJsonObj(out.text);
-          const finalShelfPrice = shelfPrice != null ? shelfPrice : (info.detectedShelfPrice != null && Number(info.detectedShelfPrice) > 0 ? Number(info.detectedShelfPrice) : null);
+          let out = await callGemini([{ text: prompt }, { inline_data: { mime_type: 'image/jpeg', data: b64 } }], false, true);
+          let info;
+          try {
+            info = parseJsonObj(out.text);
+          } catch (parseErr) {
+            const retryPrompt = prompt + '\nIMPORTANT : renvoie un objet JSON strict sur une seule ligne, sans texte autour et sans guillemets doubles dans les valeurs.';
+            out = await callGemini([{ text: retryPrompt }, { inline_data: { mime_type: 'image/jpeg', data: b64 } }], false, true);
+            info = parseJsonObj(out.text);
+          }
+          const parseDec = v => { const n = Number(String(v == null ? '' : v).replace(',', '.').replace(/[^0-9.-]/g, '')); return isFinite(n) && n > 0 ? n : null; };
+          const detP = parseDec(info.detectedShelfPrice);
+          const finalShelfPrice = shelfPrice != null ? shelfPrice : detP;
 
           lastBuyScan = {
             info,
@@ -3828,7 +3972,7 @@
           const q = 'En tant que maître sommelier, évalue pour le vin "' + b.domain + ' ' + b.appellation + ' (' + b.region + ', ' + b.country + ')' + (isNV(b) ? ' Non Millésimé' : ' ' + b.vintage) + '" (type: ' + getType(b.type).label + (b.grapes ? ', cépages: ' + b.grapes : '') + ') : la qualité du millésime de 1 à 5 (1=Petit, 2=Moyen, 3=Bon, 4=Très bon, 5=Exceptionnel, ou null si NM), les 4 axes gustatifs de 0 à 100 (acidity: 0=Doux à 100=Acide, body: 0=Léger à 100=Puissant, sweetness: 0=Sec à 100=Moelleux, tannin: 0=Velouté à 100=Tannique), les cépages avec pourcentages si connus (ex: "Merlot (60%), Cabernet Sauvignon (40%)") et le degré d\'alcool (abv). Réponds UNIQUEMENT en JSON valide : {"vintageQuality":4,"acidity":62,"body":78,"sweetness":10,"tannin":74,"grapes":"Merlot (60%), Cabernet Sauvignon (40%)","abv":13.5}';
           let res;
           try { res = await callGemini([{ text: q }], true); }
-          catch (e1) { if (e1.code === 'NO_KEY') throw e1; res = await callGemini([{ text: q }], false); }
+          catch (e1) { if (e1.code === 'NO_KEY') throw e1; res = await callGemini([{ text: q }], false, true); }
           const info = parseJsonObj(res.text);
           if (!isNV(b) && info.vintageQuality != null) b.vintageQuality = Math.max(1, Math.min(5, Math.round(Number(info.vintageQuality))));
           b.tasteProfile = {
@@ -4166,7 +4310,7 @@
             const q = 'Donne le prix moyen constaté en boutique/web en France (observedPrice, en euros) et la cote actuelle du millésime (currentValuation, en euros) pour "' + b.domain + ' ' + b.appellation + (isNV(b) ? '' : ' ' + b.vintage) + '". Réponds UNIQUEMENT en JSON : {"observedPrice":25,"currentValuation":30}';
             let res;
             try { res = await callGemini([{ text: q }], true); }
-            catch (e1) { if (e1.code === 'NO_KEY') throw e1; res = await callGemini([{ text: q }], false); }
+            catch (e1) { if (e1.code === 'NO_KEY') throw e1; res = await callGemini([{ text: q }], false, true); }
             const info = parseJsonObj(res.text);
             if (info.observedPrice != null) b.observedPrice = num(info.observedPrice);
             if (info.currentValuation != null) b.currentValuation = num(info.currentValuation);
@@ -4181,7 +4325,7 @@
             const q = 'Donne la note moyenne consommateur sur 5 (type Vivino) pour "' + b.domain + ' ' + b.appellation + (isNV(b) ? '' : ' ' + b.vintage) + '". Réponds UNIQUEMENT en JSON : {"rating":4.1,"summary":"..."}';
             let res;
             try { res = await callGemini([{ text: q }], true); }
-            catch (e1) { if (e1.code === 'NO_KEY') throw e1; res = await callGemini([{ text: q }], false); }
+            catch (e1) { if (e1.code === 'NO_KEY') throw e1; res = await callGemini([{ text: q }], false, true); }
             const info = parseJsonObj(res.text);
             b.consumerRating = Math.max(0, Math.min(5, +Number(info.rating || 0).toFixed(1)));
             b.consumerSummary = String(info.summary || '');
