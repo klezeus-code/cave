@@ -505,6 +505,51 @@
       animation: locPulse 0.65s ease-in-out 4;
       position: relative; z-index: 6;
     }
+
+    /* Bloc informatif fiche bouteille (Millésime, Gustatif, Cépages, Alcool) */
+    .info-card {
+      background: linear-gradient(145deg, rgba(16, 18, 26, 0.96), rgba(24, 27, 37, 0.92));
+      border: 1px solid var(--gold-b); border-radius: 12px; padding: 10px 11px; margin-bottom: 10px;
+    }
+    .info-sec { padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
+    .info-sec:last-child { padding-bottom: 0; margin-bottom: 0; border-bottom: none; }
+    .info-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
+    .info-sec-title { font-size: 12.5px; font-weight: 800; color: var(--gold-l); display: inline-flex; align-items: center; gap: 5px; }
+    .vq-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; align-items: center; }
+    .vq-col { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; background: none; border: none; padding: 2px 0; font-family: inherit; }
+    .vq-seg { width: 100%; height: 6px; border-radius: 999px; opacity: 0.32; transition: all 0.2s ease; }
+    .vq-col.active .vq-seg { height: 12px; opacity: 1; border-radius: 4px; box-shadow: 0 0 8px rgba(255, 255, 255, 0.22); }
+    .vq-lbl { font-size: 9.5px; font-weight: 800; color: var(--muted); white-space: nowrap; min-height: 13px; }
+    .vq-col.active .vq-lbl { color: var(--text); }
+    .gt-list { display: flex; flex-direction: column; gap: 7px; }
+    .gt-track {
+      position: relative; height: 32px; border-radius: 999px;
+      background: #0d0f14; border: 1px solid #2b3040;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px; overflow: hidden;
+    }
+    .gt-lbl { position: relative; z-index: 2; font-size: 11px; font-weight: 700; color: #7c8598; transition: color 0.2s; }
+    .gt-lbl.hi { color: #f8fafc; font-weight: 800; }
+    .gt-pill {
+      position: absolute; top: 50%; z-index: 1; width: 28px; height: 18px; border-radius: 999px;
+      transform: translate(-50%, -50%);
+      background: linear-gradient(135deg, #e11d48, #9f1239);
+      box-shadow: 0 0 8px rgba(225, 29, 72, 0.55); pointer-events: none;
+    }
+    .gt-edit-panel {
+      display: none; margin-top: 9px; padding: 9px; border-radius: 10px;
+      background: rgba(12, 13, 16, 0.78); border: 1px solid var(--gold-b);
+    }
+    .gt-edit-panel.open { display: block; }
+    .gt-range-row { margin-bottom: 8px; }
+    .gt-range-head { display: flex; justify-content: space-between; font-size: 10.5px; font-weight: 700; color: var(--muted); margin-bottom: 2px; }
+    .gt-range { width: 100%; accent-color: #e11d48; cursor: pointer; }
+    .info-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .info-pill-item {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: #101218; border: 1px solid #2f3444; color: var(--text);
+      border-radius: 999px; padding: 5px 11px; font-size: 11.5px; font-weight: 700;
+    }
     .nm-btn { background: var(--elev); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: 11.5px; font-weight: 800; color: var(--muted); cursor: pointer; }
     .nm-btn.active { background: rgba(212, 175, 55, 0.22); border-color: var(--gold); color: var(--gold-l); }
     .alert-box { background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.5); border-radius: 10px; padding: 9px; margin-bottom: 10px; font-size: 12px; color: #fde68a; }
@@ -1579,7 +1624,15 @@
                   consumerSummary: String(o.consumerSummary || ''),
                   consumerSource: String(o.consumerSource || ''),
                   notes: String(o.notes || ''),
-                  photoThumb: o.photoThumb || null
+                  photoThumb: o.photoThumb || null,
+                  vintageQuality: o.vintageQuality != null && o.vintageQuality !== '' ? Math.max(1, Math.min(5, Math.round(Number(o.vintageQuality)))) : null,
+                  tasteProfile: o.tasteProfile && typeof o.tasteProfile === 'object' ? {
+                    acidity: Math.max(0, Math.min(100, Math.round(Number(o.tasteProfile.acidity) || 50))),
+                    body: Math.max(0, Math.min(100, Math.round(Number(o.tasteProfile.body) || 50))),
+                    sweetness: Math.max(0, Math.min(100, Math.round(Number(o.tasteProfile.sweetness) || 15))),
+                    tannin: Math.max(0, Math.min(100, Math.round(Number(o.tasteProfile.tannin) || 50))),
+                    source: String(o.tasteProfile.source || 'Perso')
+                  } : null
                 };
                 const validSlot = b.caveId === 'ambiant' ? AMB_SLOTS.some(s => s.code === b.slot) : ALL_ECV.includes(b.slot);
                 if (!validSlot || state.bottles.some(x => x.caveId === b.caveId && x.slot === b.slot)) {
@@ -1634,7 +1687,15 @@
                   tastedAt: String(o.tastedAt || todayISO()),
                   tastingRating: o.tastingRating != null && o.tastingRating !== '' ? Math.max(0, Math.min(5, Number(o.tastingRating))) : null,
                   tastingOccasion: String(o.tastingOccasion || ''),
-                  tastingNotes: String(o.tastingNotes || '')
+                  tastingNotes: String(o.tastingNotes || ''),
+                  vintageQuality: o.vintageQuality != null && o.vintageQuality !== '' ? Math.max(1, Math.min(5, Math.round(Number(o.vintageQuality)))) : null,
+                  tasteProfile: o.tasteProfile && typeof o.tasteProfile === 'object' ? {
+                    acidity: Math.max(0, Math.min(100, Math.round(Number(o.tasteProfile.acidity) || 50))),
+                    body: Math.max(0, Math.min(100, Math.round(Number(o.tasteProfile.body) || 50))),
+                    sweetness: Math.max(0, Math.min(100, Math.round(Number(o.tasteProfile.sweetness) || 15))),
+                    tannin: Math.max(0, Math.min(100, Math.round(Number(o.tasteProfile.tannin) || 50))),
+                    source: String(o.tasteProfile.source || 'Perso')
+                  } : null
                 };
               }) : [];
               saveState();
@@ -2904,7 +2965,9 @@
           consumerSource: existing ? existing.consumerSource : (crRaw !== '' ? 'Manuel' : ''),
           internalScore: scRaw !== '' ? Number(scRaw) : null,
           notes: document.getElementById('f-notes').value.trim(),
-          photoThumb: fThumb
+          photoThumb: fThumb,
+          vintageQuality: existing && existing.vintageQuality != null ? existing.vintageQuality : null,
+          tasteProfile: existing && existing.tasteProfile ? existing.tasteProfile : null
         };
         if (rec.slot === 'auto' || !rec.slot) {
           const a = autoAssignSlot(rec.type, rec, rec.caveId, id);
@@ -3247,6 +3310,231 @@
         toast('📍 ' + describeSlotLocation(b).shelfTitle + ' · ' + b.slot);
       }
 
+      /* QUALITÉ DU MILLÉSIME & CARACTÉRISTIQUES GUSTATIVES */
+      const VINTAGE_LEVELS = [
+        { lvl: 1, label: 'Petit', color: '#f87171', icon: '🌧️' },
+        { lvl: 2, label: 'Moyen', color: '#fb923c', icon: '⛅' },
+        { lvl: 3, label: 'Bon', color: '#bef264', icon: '🌤️' },
+        { lvl: 4, label: 'Très bon', color: '#4ade80', icon: '🌦️' },
+        { lvl: 5, label: 'Exceptionnel', color: '#10b981', icon: '☀️' }
+      ];
+
+      const VINTAGE_REF = {
+        bordeaux: { 2005: 5, 2006: 3, 2007: 2, 2008: 3, 2009: 5, 2010: 5, 2011: 3, 2012: 3, 2013: 2, 2014: 4, 2015: 5, 2016: 5, 2017: 3, 2018: 5, 2019: 5, 2020: 5, 2021: 3, 2022: 5, 2023: 4, 2024: 3, 2025: 4 },
+        bourgogne: { 2005: 5, 2009: 5, 2010: 5, 2011: 3, 2012: 4, 2013: 3, 2014: 4, 2015: 5, 2016: 4, 2017: 4, 2018: 4, 2019: 5, 2020: 5, 2021: 3, 2022: 5, 2023: 4, 2024: 3, 2025: 4 },
+        rhone: { 2005: 5, 2007: 5, 2009: 5, 2010: 5, 2012: 4, 2013: 3, 2014: 3, 2015: 5, 2016: 5, 2017: 4, 2018: 4, 2019: 5, 2020: 5, 2021: 3, 2022: 4, 2023: 4, 2024: 3, 2025: 4 },
+        champagne: { 2008: 5, 2009: 4, 2012: 5, 2013: 4, 2014: 4, 2015: 4, 2016: 3, 2018: 5, 2019: 5, 2020: 4, 2021: 3, 2022: 5, 2023: 4 },
+        loire: { 2014: 4, 2015: 5, 2016: 4, 2017: 4, 2018: 5, 2019: 5, 2020: 5, 2021: 3, 2022: 5, 2023: 4, 2024: 3 },
+        italie: { 2010: 5, 2013: 4, 2015: 5, 2016: 5, 2017: 3, 2018: 4, 2019: 5, 2020: 4, 2021: 5, 2022: 4, 2023: 4 },
+        espagne: { 2010: 5, 2011: 4, 2015: 4, 2016: 5, 2018: 4, 2019: 5, 2020: 4, 2021: 5, 2022: 4, 2023: 4 },
+        global: { 2005: 5, 2009: 5, 2010: 5, 2011: 3, 2012: 4, 2013: 2, 2014: 4, 2015: 5, 2016: 5, 2017: 3, 2018: 4, 2019: 5, 2020: 5, 2021: 3, 2022: 5, 2023: 4, 2024: 3, 2025: 4 }
+      };
+
+      function inferVintageQuality(b) {
+        if (b.vintageQuality != null) return Math.max(1, Math.min(5, Math.round(Number(b.vintageQuality))));
+        if (isNV(b)) return null;
+        const y = Number(b.vintage);
+        if (!y) return 3;
+        const hay = [b.region, b.appellation, b.country].join(' ').toLowerCase();
+        let tab = VINTAGE_REF.global;
+        if (hay.includes('bordeaux') || hay.includes('médoc') || hay.includes('pauillac') || hay.includes('margaux') || hay.includes('émilion') || hay.includes('emilion') || hay.includes('pomerol') || hay.includes('graves')) tab = VINTAGE_REF.bordeaux;
+        else if (hay.includes('bourgogne') || hay.includes('chablis') || hay.includes('beaune') || hay.includes('nuits')) tab = VINTAGE_REF.bourgogne;
+        else if (hay.includes('rhône') || hay.includes('rhone') || hay.includes('pape') || hay.includes('hermitage') || hay.includes('rôtie')) tab = VINTAGE_REF.rhone;
+        else if (hay.includes('champagne') || b.type === 'champagne') tab = VINTAGE_REF.champagne;
+        else if (hay.includes('loire') || hay.includes('sancerre') || hay.includes('chinon')) tab = VINTAGE_REF.loire;
+        else if (hay.includes('italie') || hay.includes('toscane') || hay.includes('piémont') || hay.includes('barolo') || hay.includes('brunello')) tab = VINTAGE_REF.italie;
+        else if (hay.includes('espagne') || hay.includes('rioja') || hay.includes('ribera')) tab = VINTAGE_REF.espagne;
+        if (tab[y]) return tab[y];
+        if (VINTAGE_REF.global[y]) return VINTAGE_REF.global[y];
+        if (b.internalScore >= 94) return 5;
+        if (b.internalScore >= 90) return 4;
+        if (b.consumerRating >= 4.2) return 4;
+        return 3;
+      }
+
+      function inferTasteProfile(b) {
+        if (b.tasteProfile && typeof b.tasteProfile === 'object') {
+          return {
+            acidity: Math.max(0, Math.min(100, Math.round(Number(b.tasteProfile.acidity) || 50))),
+            body: Math.max(0, Math.min(100, Math.round(Number(b.tasteProfile.body) || 50))),
+            sweetness: Math.max(0, Math.min(100, Math.round(Number(b.tasteProfile.sweetness) || 15))),
+            tannin: Math.max(0, Math.min(100, Math.round(Number(b.tasteProfile.tannin) || 50))),
+            source: b.tasteProfile.source || 'Perso'
+          };
+        }
+        const hay = [b.region, b.appellation, b.subRegion, b.grapes, b.notes].join(' ').toLowerCase();
+        let acidity = 55, body = 65, sweetness = 10, tannin = 65;
+
+        if (b.type === 'blanc') {
+          acidity = 68; body = 45; sweetness = 15; tannin = 12;
+          if (/sauternes|barsac|tokaj|jurançon|vendanges tardives|moelleux|liquoreux|monbazillac|coteaux du layon/.test(hay)) { sweetness = 86; body = 72; acidity = 60; }
+          else if (/gewurztraminer|pinot gris|vouvray|demi-sec/.test(hay)) { sweetness = 42; body = 58; acidity = 52; }
+          else if (/meursault|montrachet|chardonnay|condrieu|viognier|hermitage/.test(hay)) { body = 68; acidity = 56; sweetness = 14; }
+          else if (/chablis|sancerre|pouilly|riesling|sauvignon|muscadet|assyrtiko/.test(hay)) { acidity = 82; body = 36; sweetness = 8; }
+        } else if (b.type === 'rose') {
+          acidity = 68; body = 34; sweetness = 14; tannin = 16;
+          if (/bandol|tavel/.test(hay)) { body = 52; tannin = 28; }
+        } else if (b.type === 'champagne' || b.type === 'mousseux') {
+          acidity = 82; body = 44; sweetness = 14; tannin = 12;
+          if (/extra brut|brut nature|zéro|zero/.test(hay)) sweetness = 5;
+          else if (/demi-sec|doux|prosecco|asti/.test(hay)) sweetness = 45;
+        } else {
+          /* Rouge */
+          acidity = 56; body = 68; sweetness = 10; tannin = 68;
+          if (/pauillac|saint-estèphe|saint-estephe|madiran|barolo|cahors|bandol|tannat|nebbiolo|cabernet sauvignon|syrah|hermitage|cornas|brunello|ribera|napa|barossa/.test(hay)) {
+            body = 84; tannin = 84; acidity = 60;
+          } else if (/saint-émilion|saint-emilion|pomerol|merlot|châteauneuf|gigondas|rioja|chianti|malbec|tempranillo/.test(hay)) {
+            body = 76; tannin = 70; acidity = 56;
+          } else if (/pinot noir|bourgogne|beaujolais|gamay|morgon|chinon|sancerre|valpolicella/.test(hay)) {
+            body = 42; tannin = 36; acidity = 68;
+          } else if (/amarone|primitivo|zinfandel|porto/.test(hay)) {
+            body = 88; sweetness = 34; tannin = 72;
+          }
+        }
+        return { acidity, body, sweetness, tannin, source: 'Estimé' };
+      }
+
+      function wineInfoBoxHtml(b) {
+        const nv = isNV(b);
+        const vq = inferVintageQuality(b);
+        const tp = inferTasteProfile(b);
+        const grapes = splitGrapes(b.grapes);
+        const abvTxt = b.abv != null && b.abv !== '' ? String(b.abv).replace('.', ',') + ' %' : null;
+
+        let vqHtml = '';
+        if (nv) {
+          vqHtml = '<div class="info-sec"><div class="info-sec-head"><span class="info-sec-title">🌦️ Qualité du millésime</span><span class="pill pill-info">NM · Multi-millésimes</span></div></div>';
+        } else {
+          const curLvl = VINTAGE_LEVELS[(vq || 3) - 1] || VINTAGE_LEVELS[2];
+          vqHtml = '<div class="info-sec">' +
+            '<div class="info-sec-head"><span class="info-sec-title">Qualité du millésime : <span style="font-size:15px;">' + curLvl.icon + '</span></span>' +
+            '<span class="muted" style="font-size:10px;font-weight:700;">' + esc(fmtV(b)) + ' · ' + (b.vintageQuality != null ? 'Perso' : 'Estimé') + '</span></div>' +
+            '<div class="vq-bar">' +
+            VINTAGE_LEVELS.map(v => {
+              const isAct = v.lvl === vq;
+              return '<button type="button" class="vq-col' + (isAct ? ' active' : '') + '" data-act="set-vq-quick" data-id="' + esc(b.id) + '" data-val="' + v.lvl + '" title="' + esc(v.label) + '">' +
+                '<span class="vq-seg" style="background:' + v.color + ';"></span>' +
+                '<span class="vq-lbl">' + (isAct ? esc(v.label) : '') + '</span>' +
+                '</button>';
+            }).join('') +
+            '</div></div>';
+        }
+
+        const axes = [
+          { key: 'acidity', left: 'Doux', right: 'Acide', val: tp.acidity },
+          { key: 'body', left: 'Léger', right: 'Puissant', val: tp.body },
+          { key: 'sweetness', left: 'Sec', right: 'Moelleux', val: tp.sweetness },
+          { key: 'tannin', left: 'Velouté', right: 'Tannique', val: tp.tannin }
+        ];
+
+        const tracksHtml = axes.map(ax => {
+          const v = Math.max(0, Math.min(100, ax.val));
+          const leftHi = v <= 38 ? ' hi' : '';
+          const rightHi = v >= 62 ? ' hi' : '';
+          const posExpr = 'calc(18px + (' + v + ' / 100) * (100% - 36px))';
+          return '<div class="gt-track">' +
+            '<span class="gt-lbl' + leftHi + '">' + ax.left + '</span>' +
+            '<span class="gt-pill" style="left:' + posExpr + ';"></span>' +
+            '<span class="gt-lbl' + rightHi + '">' + ax.right + '</span>' +
+            '</div>';
+        }).join('');
+
+        const editPanelHtml =
+          '<div class="gt-edit-panel" id="taste-edit-panel">' +
+          '<div style="font-size:11px;font-weight:800;color:var(--gold-l);margin-bottom:7px;">✏️ Ajuster le profil gustatif</div>' +
+          (!nv ? '<div class="field" style="margin-bottom:8px;"><label>Qualité du millésime</label><select id="te-vq" class="select">' +
+            VINTAGE_LEVELS.map(v => '<option value="' + v.lvl + '"' + (v.lvl === vq ? ' selected' : '') + '>' + v.icon + ' ' + v.label + ' (' + v.lvl + '/5)</option>').join('') +
+            '</select></div>' : '') +
+          '<div class="gt-range-row"><div class="gt-range-head"><span>Doux</span><span id="te-acid-v">' + tp.acidity + '%</span><span>Acide</span></div><input type="range" id="te-acid" class="gt-range" min="0" max="100" value="' + tp.acidity + '" oninput="document.getElementById(\'te-acid-v\').textContent=this.value+\'%\'" /></div>' +
+          '<div class="gt-range-row"><div class="gt-range-head"><span>Léger</span><span id="te-body-v">' + tp.body + '%</span><span>Puissant</span></div><input type="range" id="te-body" class="gt-range" min="0" max="100" value="' + tp.body + '" oninput="document.getElementById(\'te-body-v\').textContent=this.value+\'%\'" /></div>' +
+          '<div class="gt-range-row"><div class="gt-range-head"><span>Sec</span><span id="te-sweet-v">' + tp.sweetness + '%</span><span>Moelleux</span></div><input type="range" id="te-sweet" class="gt-range" min="0" max="100" value="' + tp.sweetness + '" oninput="document.getElementById(\'te-sweet-v\').textContent=this.value+\'%\'" /></div>' +
+          '<div class="gt-range-row"><div class="gt-range-head"><span>Velouté</span><span id="te-tannin-v">' + tp.tannin + '%</span><span>Tannique</span></div><input type="range" id="te-tannin" class="gt-range" min="0" max="100" value="' + tp.tannin + '" oninput="document.getElementById(\'te-tannin-v\').textContent=this.value+\'%\'" /></div>' +
+          '<button type="button" class="btn btn-gold" data-act="save-taste-profile" data-id="' + esc(b.id) + '" style="width:100%;padding:8px;">💾 Enregistrer le profil</button>' +
+          '</div>';
+
+        const grapesHtml = '<div class="info-sec">' +
+          '<div class="info-sec-head" style="margin-bottom:6px;"><span class="info-sec-title">Cépages 🍇</span></div>' +
+          (grapes.length
+            ? '<div class="info-pills">' + grapes.map(g => '<span class="info-pill-item">' + esc(g) + '</span>').join('') + '</div>'
+            : '<div class="muted" style="font-size:11px;">Non renseigné</div>') +
+          '</div>';
+
+        const abvHtml = '<div class="info-sec">' +
+          '<div class="info-sec-head" style="margin-bottom:6px;"><span class="info-sec-title">Pourcentage d\'alcool 📊</span></div>' +
+          (abvTxt
+            ? '<div class="info-pills"><span class="info-pill-item">' + esc(abvTxt) + '</span></div>'
+            : '<div class="muted" style="font-size:11px;">Non renseigné</div>') +
+          '</div>';
+
+        return '<div class="info-card">' +
+          vqHtml +
+          '<div class="info-sec">' +
+          '<div class="info-sec-head"><span class="info-sec-title">Caractéristiques gustatives 🍷 <span class="muted" style="font-size:9.5px;font-weight:700;">(' + esc(tp.source) + ')</span></span>' +
+          '<div class="row" style="gap:4px;"><button type="button" class="btn btn-sm btn-gold" data-act="est-taste-ia" data-id="' + esc(b.id) + '" style="padding:3px 7px;font-size:10px;">✨ IA</button>' +
+          '<button type="button" class="btn btn-sm" data-act="toggle-taste-edit" title="Modifier le profil gustatif" style="padding:3px 7px;font-size:11px;">✏️</button></div></div>' +
+          '<div class="gt-list">' + tracksHtml + '</div>' +
+          editPanelHtml +
+          '</div>' +
+          grapesHtml +
+          abvHtml +
+          '</div>';
+      }
+
+      function findBottleAny(id) {
+        const active = state.bottles.find(x => x.id === id);
+        if (active) return { b: active, isTasted: false };
+        const tasted = state.tasted.find(x => x.id === id);
+        if (tasted) return { b: tasted, isTasted: true };
+        return null;
+      }
+
+      function reopenBottleSheet(found) {
+        if (!found) return;
+        if (found.isTasted) openTastedDetail(found.b.id);
+        else openDetail(found.b.id);
+      }
+
+      function saveTasteProfile(id) {
+        const found = findBottleAny(id); if (!found) return;
+        const b = found.b;
+        const vqEl = document.getElementById('te-vq');
+        if (vqEl) b.vintageQuality = Math.max(1, Math.min(5, Math.round(Number(vqEl.value) || 3)));
+        b.tasteProfile = {
+          acidity: Math.max(0, Math.min(100, Math.round(Number(document.getElementById('te-acid').value) || 0))),
+          body: Math.max(0, Math.min(100, Math.round(Number(document.getElementById('te-body').value) || 0))),
+          sweetness: Math.max(0, Math.min(100, Math.round(Number(document.getElementById('te-sweet').value) || 0))),
+          tannin: Math.max(0, Math.min(100, Math.round(Number(document.getElementById('te-tannin').value) || 0))),
+          source: 'Perso'
+        };
+        saveState(); renderAll(); reopenBottleSheet(found);
+        toast('🍷 Profil gustatif enregistré');
+      }
+
+      async function estimateTasteProfileIA(id) {
+        const found = findBottleAny(id); if (!found) return;
+        const b = found.b;
+        toast('✨ Analyse gustative et millésime par IA...');
+        try {
+          const q = 'En tant que maître sommelier, évalue pour le vin "' + b.domain + ' ' + b.appellation + ' (' + b.region + ', ' + b.country + ')' + (isNV(b) ? ' Non Millésimé' : ' ' + b.vintage) + '" (type: ' + getType(b.type).label + (b.grapes ? ', cépages: ' + b.grapes : '') + ') : la qualité du millésime de 1 à 5 (1=Petit, 2=Moyen, 3=Bon, 4=Très bon, 5=Exceptionnel, ou null si NM), les 4 axes gustatifs de 0 à 100 (acidity: 0=Doux à 100=Acide, body: 0=Léger à 100=Puissant, sweetness: 0=Sec à 100=Moelleux, tannin: 0=Velouté à 100=Tannique), les cépages avec pourcentages si connus (ex: "Merlot (60%), Cabernet Sauvignon (40%)") et le degré d\'alcool (abv). Réponds UNIQUEMENT en JSON valide : {"vintageQuality":4,"acidity":62,"body":78,"sweetness":10,"tannin":74,"grapes":"Merlot (60%), Cabernet Sauvignon (40%)","abv":13.5}';
+          let res;
+          try { res = await callGemini([{ text: q }], true); }
+          catch (e1) { if (e1.code === 'NO_KEY') throw e1; res = await callGemini([{ text: q }], false); }
+          const info = parseJsonObj(res.text);
+          if (!isNV(b) && info.vintageQuality != null) b.vintageQuality = Math.max(1, Math.min(5, Math.round(Number(info.vintageQuality))));
+          b.tasteProfile = {
+            acidity: Math.max(0, Math.min(100, Math.round(Number(info.acidity != null ? info.acidity : 55)))),
+            body: Math.max(0, Math.min(100, Math.round(Number(info.body != null ? info.body : 60)))),
+            sweetness: Math.max(0, Math.min(100, Math.round(Number(info.sweetness != null ? info.sweetness : 12)))),
+            tannin: Math.max(0, Math.min(100, Math.round(Number(info.tannin != null ? info.tannin : 55)))),
+            source: 'IA'
+          };
+          if (info.grapes && (!b.grapes || !b.grapes.includes('%'))) b.grapes = String(info.grapes);
+          if (info.abv != null && b.abv == null) b.abv = Number(info.abv);
+          saveState(); renderAll(); reopenBottleSheet(found);
+          toast('✨ Profil gustatif & millésime mis à jour par IA');
+        } catch (err) { toast('❌ ' + err.message); }
+      }
+
       /* DETAIL, DÉGUSTATION & DUPLICATE */
       function openDetail(id, autoTaste) {
         const b = state.bottles.find(x => x.id === id); if (!b) return;
@@ -3284,6 +3572,7 @@
           '<div class="muted" style="font-size:11.5px;">Service : ' + esc(b.serveTemp || t.serve) + ' · Carafage : ' + b.decantMin + ' min</div></div></div>' +
           slotLocatorHtml(b) +
           agingPreviewHtml(b) +
+          wineInfoBoxHtml(b) +
 
           (b.notes ? '<div class="card" style="padding:8px;margin-bottom:10px;font-size:12px;">📝 ' + esc(b.notes) + '</div>' : '') +
           '<button type="button" class="btn btn-wine" data-act="toggle-taste" style="width:100%;margin-bottom:8px;">🥂 Déguster / Sortir du stock</button>' +
@@ -3357,6 +3646,7 @@
           '<div class="muted" style="font-size:11px;">Acheté : <strong>' + fmtEur(fin.buy) + '</strong> · Cote sortie : <strong style="color:var(--gold-l);">' + fmtEur(fin.val) + '</strong></div>' +
           '</div></div>' +
           agingPreviewHtml(b) +
+          wineInfoBoxHtml(b) +
 
           '<div class="card card-gold" style="padding:10px;margin-bottom:10px;">' +
           '<div style="font-size:12px;font-weight:800;color:var(--gold-l);margin-bottom:7px;">📝 Carnet de dégustation &amp; sortie</div>' +
@@ -3498,6 +3788,17 @@
         else if (act === 'open-aging') openAgingModal(id);
         else if (act === 'close-aging') document.getElementById('m-aging').classList.remove('open');
         else if (act === 'locate-cave') locateBottleInCave(id);
+        else if (act === 'toggle-taste-edit') { const p = document.getElementById('taste-edit-panel'); if (p) p.classList.toggle('open'); }
+        else if (act === 'save-taste-profile') saveTasteProfile(id);
+        else if (act === 'est-taste-ia') await estimateTasteProfileIA(id);
+        else if (act === 'set-vq-quick') {
+          const found = findBottleAny(id);
+          if (found) {
+            found.b.vintageQuality = Math.max(1, Math.min(5, Math.round(Number(val) || 3)));
+            saveState(); renderAll(); reopenBottleSheet(found);
+            toast('🌦️ Qualité du millésime : ' + VINTAGE_LEVELS[found.b.vintageQuality - 1].label);
+          }
+        }
         else if (act === 'open-taste') openDetail(id, true);
         else if (act === 'toggle-taste') document.getElementById('taste-panel').classList.toggle('open');
         else if (act === 'confirm-taste') exitBottleToTasted(id);
