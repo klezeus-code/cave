@@ -585,6 +585,73 @@
     .nm-btn.active { background: rgba(212, 175, 55, 0.22); border-color: var(--gold); color: var(--gold-l); }
     .alert-box { background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.5); border-radius: 10px; padding: 9px; margin-bottom: 10px; font-size: 12px; color: #fde68a; }
 
+    /* Mascotte Sommelier sympathique (Onglet IA) */
+    .som-hero {
+      background: linear-gradient(145deg, rgba(159, 18, 57, 0.22), rgba(21, 23, 29, 0.96) 52%, rgba(212, 175, 55, 0.12));
+      border: 1px solid var(--gold-b); border-radius: 16px; padding: 11px 11px 10px;
+      margin-bottom: 12px; display: flex; align-items: center; gap: 11px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+    }
+    .som-avatar-btn {
+      position: relative; width: 92px; height: 102px; flex-shrink: 0;
+      background: radial-gradient(circle at 50% 52%, rgba(212, 175, 55, 0.22), rgba(159, 18, 57, 0.14) 58%, transparent 74%);
+      border: 1.5px solid rgba(212, 175, 55, 0.42); border-radius: 16px;
+      padding: 2px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    .som-avatar-btn:active { transform: scale(0.96); }
+    .som-svg { width: 100%; height: 100%; display: block; }
+    .som-body-anim { transform-origin: 55px 96px; animation: somFloat 3.4s ease-in-out infinite; }
+    .som-glass-anim { transform-origin: 86px 76px; animation: somToast 3.4s ease-in-out infinite; }
+    .som-eyes-anim { transform-origin: 52px 44px; animation: somBlink 4.8s ease-in-out infinite; }
+    .som-sparkle { opacity: 0.7; animation: somTwinkle 2.4s ease-in-out infinite; }
+    .som-hero.thinking .som-body-anim { animation: somThink 1.1s ease-in-out infinite; }
+    .som-hero.thinking .som-glass-anim { animation: somThinkGlass 1.1s ease-in-out infinite; }
+    .som-hero.cheers .som-body-anim { animation: somBounce 0.55s ease-in-out 2; }
+    @keyframes somFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-2.2px); }
+    }
+    @keyframes somToast {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-4deg) translateY(-1px); }
+    }
+    @keyframes somBlink {
+      0%, 44%, 48%, 100% { transform: scaleY(1); }
+      46% { transform: scaleY(0.12); }
+    }
+    @keyframes somTwinkle {
+      0%, 100% { opacity: 0.35; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+    @keyframes somThink {
+      0%, 100% { transform: rotate(-2deg) translateY(0); }
+      50% { transform: rotate(2deg) translateY(-2.5px); }
+    }
+    @keyframes somThinkGlass {
+      0%, 100% { transform: rotate(-6deg); }
+      50% { transform: rotate(4deg); }
+    }
+    @keyframes somBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      45% { transform: translateY(-5px) scale(1.03); }
+    }
+    .som-bubble {
+      position: relative; flex: 1; min-width: 0;
+      background: rgba(12, 13, 16, 0.84); border: 1px solid var(--gold-b);
+      border-radius: 13px; padding: 9px 10px;
+    }
+    .som-bubble::before {
+      content: ""; position: absolute; left: -7px; top: 26px;
+      width: 11px; height: 11px; background: #101218;
+      border-left: 1px solid var(--gold-b); border-bottom: 1px solid var(--gold-b);
+      transform: rotate(45deg);
+    }
+    .som-bubble-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
+    .som-name { font-size: 12px; font-weight: 900; color: var(--gold-l); }
+    .som-speech { font-size: 12px; color: var(--text); line-height: 1.42; margin: 0 0 7px; }
+    .som-actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+
     /* Encart Conseil ou astuce (Onglet IA) */
     .tip-box {
       background: linear-gradient(145deg, rgba(212, 175, 55, 0.11), rgba(20, 22, 29, 0.94));
@@ -845,6 +912,104 @@
 
     <!-- TAB 5: SOMMELIER IA -->
     <section id="tab-ia" class="tab-panel">
+      <!-- Petit Sommelier sympathique avec conseils en direct -->
+      <div class="som-hero" id="som-hero">
+        <button type="button" class="som-avatar-btn" id="som-avatar-btn" data-act="som-next-advice" title="Touchez votre sommelier pour un autre conseil">
+          <svg class="som-svg" viewBox="0 0 110 120" role="img" aria-label="Votre sommelier conseil">
+            <defs>
+              <linearGradient id="somSkin" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fde1c6"/>
+                <stop offset="100%" stop-color="#f2be94"/>
+              </linearGradient>
+              <linearGradient id="somApron" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#9f1239"/>
+                <stop offset="100%" stop-color="#6b0d24"/>
+              </linearGradient>
+              <linearGradient id="somGold" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fef08a"/>
+                <stop offset="100%" stop-color="#ca8a04"/>
+              </linearGradient>
+            </defs>
+            <g class="som-body-anim">
+              <!-- Épaules & veste sombre -->
+              <path d="M22 114 C22 86 33 73 52 73 C71 73 82 86 82 114 Z" fill="#1b1e28" stroke="#323748" stroke-width="1.2"/>
+              <!-- Chemise blanche en V -->
+              <path d="M42 73 L52 92 L62 73 Z" fill="#f8fafc"/>
+              <path d="M41 72 L49 81 L45 84 L38 75 Z" fill="#ffffff"/>
+              <path d="M63 72 L55 81 L59 84 L66 75 Z" fill="#ffffff"/>
+              <!-- Tablier bordeaux de sommelier -->
+              <path d="M33 95 L71 95 L75 114 L29 114 Z" fill="url(#somApron)"/>
+              <line x1="31" y1="95" x2="73" y2="95" stroke="#d4af37" stroke-width="1.4" stroke-linecap="round"/>
+              <!-- Bouton doré du gilet -->
+              <circle cx="52" cy="91" r="1.4" fill="url(#somGold)"/>
+              <!-- Chaîne & tastevin doré -->
+              <path d="M44 77 Q52 93 60 77" fill="none" stroke="#d4af37" stroke-width="1.1"/>
+              <circle cx="52" cy="87" r="4.6" fill="url(#somGold)" stroke="#78350f" stroke-width="0.9"/>
+              <circle cx="52" cy="87" r="2.2" fill="none" stroke="#fef9c3" stroke-width="0.8"/>
+              <!-- Nœud papillon bordeaux -->
+              <path d="M44 74 L52 78 L44 82 Z" fill="#be123c"/>
+              <path d="M60 74 L52 78 L60 82 Z" fill="#be123c"/>
+              <circle cx="52" cy="78" r="2.3" fill="#e11d48"/>
+              <!-- Serviette blanche sur le bras gauche -->
+              <path d="M18 90 C18 85 26 84 29 88 L30 111 L18 111 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.9"/>
+              <line x1="21" y1="95" x2="27" y2="95" stroke="#9f1239" stroke-width="1.2"/>
+              <line x1="21" y1="98" x2="27" y2="98" stroke="#9f1239" stroke-width="0.9"/>
+              <!-- Cou -->
+              <rect x="46" y="64" width="12" height="11" rx="4" fill="#eab386"/>
+              <!-- Oreilles -->
+              <circle cx="31" cy="46" r="4.8" fill="url(#somSkin)"/>
+              <circle cx="73" cy="46" r="4.8" fill="url(#somSkin)"/>
+              <!-- Tête souriante -->
+              <rect x="32" y="21" width="40" height="47" rx="20" fill="url(#somSkin)"/>
+              <!-- Cheveux soignés -->
+              <path d="M31 40 C30 22 41 13 54 14 C65 14 74 23 73 40 C70 30 64 25 56 26 C49 27 42 23 36 30 C33 33 32 37 31 40 Z" fill="#2c1d18"/>
+              <path d="M42 18 Q52 13 62 19" fill="none" stroke="#4a332a" stroke-width="2" stroke-linecap="round"/>
+              <!-- Sourcils sympathiques -->
+              <path d="M39 38 Q43 35.5 47 37.5" fill="none" stroke="#3b261e" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M57 37.5 Q61 35.5 65 38" fill="none" stroke="#3b261e" stroke-width="1.8" stroke-linecap="round"/>
+              <!-- Yeux expressifs avec clignement -->
+              <g class="som-eyes-anim">
+                <circle cx="43.5" cy="44" r="3" fill="#1c1917"/>
+                <circle cx="60.5" cy="44" r="3" fill="#1c1917"/>
+                <circle cx="44.5" cy="43" r="1.05" fill="#ffffff"/>
+                <circle cx="61.5" cy="43" r="1.05" fill="#ffffff"/>
+              </g>
+              <!-- Joues rosées & petit nez -->
+              <ellipse cx="38" cy="51" rx="3.8" ry="2.2" fill="#f43f5e" opacity="0.28"/>
+              <ellipse cx="66" cy="51" rx="3.8" ry="2.2" fill="#f43f5e" opacity="0.28"/>
+              <path d="M51 47 Q53.5 51 51 52.5" fill="none" stroke="#c88a5b" stroke-width="1.5" stroke-linecap="round"/>
+              <!-- Moustache de sommelier sympathique -->
+              <path d="M52 55 C48 52 41 53.5 39.5 57.5 C43.5 58.5 48.5 57.8 52 56.2 C55.5 57.8 60.5 58.5 64.5 57.5 C63 53.5 56 52 52 55 Z" fill="#2c1d18"/>
+              <!-- Sourire chaleureux -->
+              <path d="M46 59.5 Q52 64.5 58 59.5" fill="none" stroke="#7f1d1d" stroke-width="2" stroke-linecap="round"/>
+              <!-- Main droite & verre de vin levé -->
+              <g class="som-glass-anim">
+                <path d="M77 88 Q85 83 88 76" fill="none" stroke="#1b1e28" stroke-width="8" stroke-linecap="round"/>
+                <circle cx="88" cy="75" r="4.6" fill="url(#somSkin)"/>
+                <!-- Pied du verre -->
+                <line x1="91" y1="62" x2="91" y2="78" stroke="#e2e8f0" stroke-width="1.7" stroke-linecap="round"/>
+                <ellipse cx="91" cy="79" rx="5.5" ry="1.6" fill="none" stroke="#e2e8f0" stroke-width="1.3"/>
+                <!-- Calice & vin rubis -->
+                <path d="M83.5 44 C82.5 55 85.5 62.5 91 62.5 C96.5 62.5 99.5 55 98.5 44 Z" fill="rgba(255,255,255,0.16)" stroke="#f8fafc" stroke-width="1.3"/>
+                <path d="M84.3 52 C84.5 58.5 87 61.5 91 61.5 C95 61.5 97.5 58.5 97.7 52 Z" fill="#9f1239"/>
+                <ellipse cx="91" cy="52" rx="6.6" ry="1.5" fill="#e11d48"/>
+                <line x1="86.5" y1="47" x2="87.2" y2="55" stroke="rgba(255,255,255,0.55)" stroke-width="1.1" stroke-linecap="round"/>
+                <!-- Étincelle dorée -->
+                <path class="som-sparkle" d="M98 34 L99.4 37.6 L103 39 L99.4 40.4 L98 44 L96.6 40.4 L93 39 L96.6 37.6 Z" fill="#f3d981"/>
+              </g>
+            </g>
+          </svg>
+        </button>
+        <div class="som-bubble">
+          <div class="som-bubble-head">
+            <span class="som-name">🎩 Marcel · Votre Sommelier</span>
+            <span class="pill pill-ok" id="som-speech-tag">En direct</span>
+          </div>
+          <p class="som-speech" id="som-speech-text">Bonjour ! Je veille sur vos deux caves et je suis prêt à vous conseiller.</p>
+          <div class="som-actions" id="som-speech-actions"></div>
+        </div>
+      </div>
+
       <!-- Encart Conseil ou astuce géré par l'IA -->
       <div class="card card-gold" id="ia-tip-card">
         <div class="card-title">
@@ -1492,7 +1657,7 @@
       let confirmKey = null;
       let activeModel = null, prefModel = 'auto', discoveredModels = [];
       let pwaPrompt = null;
-      let tipTheme = 'auto', tipHistory = [], tipIdx = -1;
+      let tipTheme = 'auto', tipHistory = [], tipIdx = -1, somQuoteIdx = 0;
 
       const TIP_THEMES = [
         { id: 'auto', label: '🎲 Auto / Surprise' },
@@ -2603,6 +2768,7 @@
           toast('💡 Astuce locale affichée (cave vide)');
           return;
         }
+        setSommelierMood('thinking', 'Je fais le tour de vos 2 caves pour vous préparer un conseil sur-mesure...');
         st.innerHTML = '<div class="alert-box" style="margin:6px 0 0;">✨ L\'IA analyse vos 2 caves et prépare un conseil sur-mesure...</div>';
         try {
           const free = getFreeSlotsByZone();
@@ -2634,6 +2800,7 @@
             followUpQuestion: String(data.followUpQuestion || ''),
             done: false
           });
+          setSommelierMood('cheers', 'Et voilà ! J\'ai préparé un conseil sur-mesure juste en dessous.');
         } catch (err) {
           st.innerHTML = '<div class="alert-box" style="margin:6px 0 0;">⚠️ IA indisponible (' + esc(err.message) + ') — bascule sur l\'audit local.</div>';
           pushTip(generateLocalTip(tipTheme));
@@ -2655,10 +2822,134 @@
         toast('🔀 ' + b.domain + ' déplacée : ' + oldSlot + ' → ' + m.toSlot);
       }
 
+      /* MASCOTTE SOMMELIER SYMPATHIQUE (ONGLET IA) */
+      function setSommelierMood(mood, customMsg) {
+        const hero = document.getElementById('som-hero');
+        const tag = document.getElementById('som-speech-tag');
+        const txt = document.getElementById('som-speech-text');
+        if (!hero || !tag || !txt) return;
+        hero.classList.remove('thinking', 'cheers');
+        if (mood === 'thinking') {
+          hero.classList.add('thinking');
+          tag.className = 'pill pill-warn';
+          tag.textContent = '⏳ Réflexion...';
+          if (customMsg) txt.textContent = customMsg;
+        } else if (mood === 'cheers') {
+          hero.classList.add('cheers');
+          tag.className = 'pill pill-ok';
+          tag.textContent = '🍷 Santé !';
+          if (customMsg) txt.textContent = customMsg;
+          setTimeout(() => hero.classList.remove('cheers'), 1200);
+        } else {
+          tag.className = 'pill pill-ok';
+          tag.textContent = 'En direct';
+        }
+      }
+
+      function buildSommelierQuotes() {
+        const quotes = [];
+        const total = state.bottles.length;
+        const free = getFreeSlotsByZone();
+
+        if (!total) {
+          quotes.push({
+            tag: 'Bienvenue',
+            text: 'Bonjour ! Vos 48 emplacements sont prêts. Scannez une première bouteille et je vous guiderai pour la placer au bon endroit !',
+            scanCta: true
+          });
+          quotes.push({
+            tag: 'Astuce cave',
+            text: 'Gardez la Zone 5 basse de votre Essentiel B pour vos blancs, rosés et champagnes : c\'est le coin le plus frais !'
+          });
+          return quotes;
+        }
+
+        const urgent = state.bottles.find(b => getMaturity(b) === 'urgent');
+        if (urgent) {
+          quotes.push({
+            tag: '🔥 À ouvrir',
+            text: 'Pensez à ouvrir « ' + urgent.domain + ' » (' + fmtV(urgent) + ', en ' + urgent.slot + ') : il arrive en fin de fenêtre de garde !',
+            bottleId: urgent.id
+          });
+        }
+
+        const freshMisplaced = state.bottles.find(b => FRESH_TYPES.includes(b.type) && !(b.caveId === 'essentiel_b' && b.slot.startsWith('E-Z5')));
+        if (freshMisplaced && free.z5.length) {
+          quotes.push({
+            tag: '❄️ Température',
+            text: 'Petit conseil fraîcheur : descendez « ' + freshMisplaced.domain + ' » (' + freshMisplaced.slot + ') en Zone 5 (' + free.z5[0] + '), il s\'y sentira bien mieux !',
+            bottleId: freshMisplaced.id
+          });
+        }
+
+        const apogee = state.bottles.find(b => getMaturity(b) === 'apogee');
+        if (apogee) {
+          quotes.push({
+            tag: '✅ À l\'apogée',
+            text: 'Pour un beau dîner ce soir, « ' + apogee.domain + ' » (' + fmtV(apogee) + ' · ' + apogee.slot + ') est pile à son apogée ! Service à ' + (apogee.serveTemp || getType(apogee.type).serve) + '.',
+            bottleId: apogee.id
+          });
+        }
+
+        const ecvTemp = state.temp;
+        quotes.push({
+          tag: '🌡️ Consigne ' + ecvTemp + '°C',
+          text: 'Votre Essentiel B est réglée à ' + ecvTemp + '°C avec ' + total + ' bouteille' + (total > 1 ? 's' : '') + ' en stock (' + (48 - total) + ' place' + (48 - total > 1 ? 's' : '') + ' libre' + (48 - total > 1 ? 's' : '') + '). Pensez à sortir vos rouges 20 min avant de servir !'
+        });
+
+        const bestVal = state.bottles.slice().sort((a, b) => num(b.currentValuation) - num(a.currentValuation))[0];
+        if (bestVal && num(bestVal.currentValuation) > 0) {
+          quotes.push({
+            tag: '🏆 Pépite',
+            text: 'Votre plus belle pépite actuelle : « ' + bestVal.domain + ' » (' + fmtV(bestVal) + '), estimée à ' + fmtEur(bestVal.currentValuation) + ' en ' + bestVal.slot + '.',
+            bottleId: bestVal.id
+          });
+        }
+
+        quotes.push({
+          tag: '💡 Carafage',
+          text: 'Un vin jeune et tannique adore 45 à 60 min de carafe pour s\'ouvrir, tandis qu\'un vieux millésime préfère un service délicat directement au verre.'
+        });
+
+        return quotes;
+      }
+
+      function renderSommelierMascot(bounce) {
+        const hero = document.getElementById('som-hero');
+        const tagEl = document.getElementById('som-speech-tag');
+        const txtEl = document.getElementById('som-speech-text');
+        const actEl = document.getElementById('som-speech-actions');
+        if (!hero || !tagEl || !txtEl || !actEl) return;
+
+        const quotes = buildSommelierQuotes();
+        if (somQuoteIdx < 0 || somQuoteIdx >= quotes.length) somQuoteIdx = 0;
+        const q = quotes[somQuoteIdx];
+
+        hero.classList.remove('thinking');
+        if (bounce) {
+          hero.classList.remove('cheers');
+          void hero.offsetWidth;
+          hero.classList.add('cheers');
+          setTimeout(() => hero.classList.remove('cheers'), 1150);
+        }
+        tagEl.className = 'pill pill-ok';
+        tagEl.textContent = q.tag;
+        txtEl.textContent = q.text;
+
+        let btns = '<button type="button" class="btn btn-sm" data-act="som-next-advice" style="padding:4px 8px;font-size:10.5px;">💬 Autre conseil</button>';
+        if (q.bottleId) {
+          btns += '<button type="button" class="btn btn-sm btn-wine" data-act="detail" data-id="' + esc(q.bottleId) + '" style="padding:4px 8px;font-size:10.5px;">🍷 Voir la fiche</button>';
+        } else if (q.scanCta) {
+          btns += '<button type="button" class="btn btn-sm btn-gold" data-act="open-scan" style="padding:4px 8px;font-size:10.5px;">📷 Scanner une bouteille</button>';
+        }
+        actEl.innerHTML = btns;
+      }
+
       function renderTipCard() {
         const chipsEl = document.getElementById('tip-theme-chips');
         const navEl = document.getElementById('tip-nav');
         const dispEl = document.getElementById('tip-display');
+        renderSommelierMascot(false);
         if (!chipsEl || !dispEl) return;
 
         chipsEl.innerHTML = TIP_THEMES.map(t =>
@@ -2703,12 +2994,14 @@
         const q = document.getElementById('ia-prompt').value.trim(), out = document.getElementById('ia-out');
         if (!q) return toast('Écrivez votre question');
         if (!state.bottles.length) { out.innerHTML = '<div class="card">Ajoutez d\'abord des bouteilles dans vos caves.</div>'; return; }
+        setSommelierMood('thinking', 'Excellente question ! Je consulte votre stock pour vous répondre avec précision...');
         out.innerHTML = '<div class="alert-box">🤖 Le Sommelier analyse votre stock...</div>';
         try {
           const inv = state.bottles.map(b => '- ' + b.domain + ' | ' + b.appellation + ' | ' + b.country + ' (' + b.region + ') | ' + (b.terroir || '-') + ' | ' + (b.grapes || '-') + ' | ' + fmtV(b) + ' | ' + getType(b.type).label + ' | Acheté ' + b.purchasePrice + '€ / Cote ' + b.currentValuation + '€ | ' + b.slot).join('\n');
           const res = await callGemini([{ text: 'Tu es sommelier expert international. Stock :\n' + inv + '\n\nQuestion : "' + q + '". Recommande avec précision (cave, emplacement, service, valorisation).' }], false);
           out.innerHTML = '<div class="card card-gold" style="white-space:pre-wrap;font-size:12.5px;">' + esc(res.text) + '</div>';
-        } catch (err) { out.innerHTML = '<div class="alert-box">❌ ' + esc(err.message) + '</div>'; }
+          setSommelierMood('cheers', 'Voici ma recommandation personnalisée en bas de page. Bonne dégustation !');
+        } catch (err) { out.innerHTML = '<div class="alert-box">❌ ' + esc(err.message) + '</div>'; renderSommelierMascot(false); }
       }
 
       function switchTab(t) {
@@ -4335,6 +4628,7 @@
         }
         else if (act === 'ia-quick') document.getElementById('ia-prompt').value = val;
         else if (act === 'ask-ia') await askSommelierIA();
+        else if (act === 'som-next-advice') { somQuoteIdx++; renderSommelierMascot(true); }
         else if (act === 'tip-theme') { tipTheme = val || 'auto'; renderTipCard(); }
         else if (act === 'tip-gen-ai') await generateAITip();
         else if (act === 'tip-gen-local') { document.getElementById('tip-status').innerHTML = ''; pushTip(generateLocalTip(tipTheme)); toast('🔍 Astuce locale générée'); }
