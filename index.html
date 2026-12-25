@@ -550,6 +550,37 @@
       background: #101218; border: 1px solid #2f3444; color: var(--text);
       border-radius: 999px; padding: 5px 11px; font-size: 11.5px; font-weight: 700;
     }
+
+    /* Conseil à l'achat (Scanner IA) */
+    .verdict-banner {
+      border-radius: 14px; padding: 12px; margin-bottom: 10px; border: 1.5px solid var(--border);
+    }
+    .verdict-buy {
+      background: linear-gradient(135deg, rgba(22, 163, 74, 0.24), rgba(16, 185, 129, 0.08));
+      border-color: rgba(34, 197, 94, 0.65);
+    }
+    .verdict-maybe {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(217, 119, 6, 0.08));
+      border-color: rgba(245, 158, 11, 0.65);
+    }
+    .verdict-avoid {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.24), rgba(153, 27, 27, 0.1));
+      border-color: rgba(239, 68, 68, 0.65);
+    }
+    .verdict-title { font-size: 16px; font-weight: 900; letter-spacing: 0.2px; }
+    .verdict-score {
+      font-size: 13px; font-weight: 900; padding: 3px 9px; border-radius: 999px;
+      background: rgba(12, 13, 16, 0.65); border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    .verdict-reason { font-size: 12.5px; font-weight: 700; color: var(--text); margin-top: 6px; line-height: 1.45; }
+    .pc-grid { display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 10px; }
+    .pc-box { background: #101218; border: 1px solid var(--border); border-radius: 11px; padding: 9px 10px; }
+    .pc-box.pros { border-color: rgba(34, 197, 94, 0.38); }
+    .pc-box.cons { border-color: rgba(239, 68, 68, 0.38); }
+    .pc-head { font-size: 11.5px; font-weight: 800; margin-bottom: 5px; }
+    .pc-ul { margin: 0; padding-left: 16px; font-size: 11.5px; color: #e2e8f0; }
+    .pc-ul li { margin-bottom: 3px; }
+    .pc-ul li:last-child { margin-bottom: 0; }
     .nm-btn { background: var(--elev); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: 11.5px; font-weight: 800; color: var(--muted); cursor: pointer; }
     .nm-btn.active { background: rgba(212, 175, 55, 0.22); border-color: var(--gold); color: var(--gold-l); }
     .alert-box { background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.5); border-radius: 10px; padding: 9px; margin-bottom: 10px; font-size: 12px; color: #fde68a; }
@@ -920,12 +951,45 @@
         <strong style="color:var(--gold-l);">📷 Scanner une étiquette</strong>
         <button type="button" class="modal-x" data-act="close-modals">✕</button>
       </div>
-      <p class="muted" style="font-size:12px;margin:0 0 12px;">Photo 3/4 HD (1080×1440) stockée en IndexedDB + reconnaissance Gemini Vision (Monde entier, pays, région, appellation, rive/terroir, cépages, GPS, 3 prix, note conso).</p>
-      <div style="display:flex;flex-direction:column;gap:8px;">
-        <button type="button" class="btn btn-gold" data-act="scan-cam" style="padding:12px;">📷 Appareil photo</button>
-        <button type="button" class="btn btn-wine" data-act="scan-gal" style="padding:12px;">🖼️ Galerie (Scan IA)</button>
-        <button type="button" class="btn" data-act="open-add" style="padding:10px;">✏️ Saisie manuelle / Auto-remplissage IA</button>
+      <div class="switcher sw-2" style="margin-bottom:10px;">
+        <button type="button" class="sw-btn active" id="scan-sw-add" data-act="set-scan-mode" data-val="add">📥 Ajouter en cave</button>
+        <button type="button" class="sw-btn" id="scan-sw-buy" data-act="set-scan-mode" data-val="buy">🛒 Conseil à l'achat</button>
       </div>
+
+      <div id="scan-pane-add">
+        <p class="muted" style="font-size:12px;margin:0 0 12px;">Photo 3/4 HD (1080×1440) stockée en IndexedDB + reconnaissance Gemini Vision (Monde entier, pays, région, appellation, rive/terroir, cépages, GPS, 3 prix, note conso).</p>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button type="button" class="btn btn-gold" data-act="scan-cam" style="padding:12px;">📷 Appareil photo</button>
+          <button type="button" class="btn btn-wine" data-act="scan-gal" style="padding:12px;">🖼️ Galerie (Scan IA)</button>
+          <button type="button" class="btn" data-act="open-add" style="padding:10px;">✏️ Saisie manuelle / Auto-remplissage IA</button>
+        </div>
+      </div>
+
+      <div id="scan-pane-buy" style="display:none;">
+        <div class="ai-banner" style="margin-bottom:10px;">
+          <div style="font-size:12px;font-weight:800;color:var(--gold-l);margin-bottom:4px;">🛒 Verdict IA : Acheter ou ne pas acheter ?</div>
+          <div class="muted" style="font-size:11.5px;">Scannez une bouteille en rayon ou chez un caviste. L'IA évalue le millésime, la qualité, le rapport qualité/prix et l'intérêt pour vos 2 caves, puis rend un verdict motivé.</div>
+        </div>
+        <div class="field" style="margin-bottom:10px;">
+          <label for="scan-shelf-price">Prix affiché en rayon (€) — facultatif mais recommandé</label>
+          <input type="number" id="scan-shelf-price" class="input" min="0" step="0.1" placeholder="Ex : 14.90 (laisser vide si visible sur la photo ou inconnu)" />
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button type="button" class="btn btn-gold" data-act="buy-scan-cam" style="padding:12px;">📷 Appareil photo · Conseil d'achat</button>
+          <button type="button" class="btn btn-wine" data-act="buy-scan-gal" style="padding:12px;">🖼️ Galerie · Conseil d'achat</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Conseil à l'achat -->
+  <div class="modal-bg" id="m-buy-advice" data-bg="buy-advice" style="z-index:88;">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <strong style="color:var(--gold-l);">🛒 Conseil à l'achat · Verdict IA</strong>
+        <button type="button" class="modal-x" data-act="close-buy-advice">✕</button>
+      </div>
+      <div id="buy-advice-body"></div>
     </div>
   </div>
 
@@ -1424,6 +1488,7 @@
       let atlasScale = 1, atlasX = 0, atlasY = 0;
       let lbScale = 1, lbX = 0, lbY = 0;
       let fThumb = null, fHD = null, fAI = null, fIsNV = false;
+      let scanMode = 'add', pendingScanPurpose = 'add', lastBuyScan = null;
       let confirmKey = null;
       let activeModel = null, prefModel = 'auto', discoveredModels = [];
       let pwaPrompt = null;
@@ -2854,6 +2919,251 @@
         }
       }
 
+      /* CONSEIL À L'ACHAT (SCANNER IA) */
+      function setScanMode(mode) {
+        scanMode = mode === 'buy' ? 'buy' : 'add';
+        document.getElementById('scan-sw-add').classList.toggle('active', scanMode === 'add');
+        document.getElementById('scan-sw-buy').classList.toggle('active', scanMode === 'buy');
+        document.getElementById('scan-pane-add').style.display = scanMode === 'add' ? 'block' : 'none';
+        document.getElementById('scan-pane-buy').style.display = scanMode === 'buy' ? 'block' : 'none';
+      }
+
+      function normalizeVerdictCode(raw) {
+        const s = String(raw || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+        if (s.includes('NE_PAS') || s.includes('NE PAS') || s.includes('EVITER') || s.includes('NON') || s.includes('PASSER')) return 'NE_PAS_ACHETER';
+        if (s.includes('REFLECHIR') || s.includes('MITIGE') || s.includes('CONDITION') || s.includes('MOYEN') || s.includes('HESIT')) return 'A_REFLECHIR';
+        return 'ACHETER';
+      }
+
+      function checkCellarMatches(info) {
+        const dom = String(info.domain || '').trim().toLowerCase();
+        const app = String(info.appellation || '').trim().toLowerCase();
+        const vStr = isNV(info.vintage) ? 'NM' : String(info.vintage);
+        const matchFn = b => {
+          const bd = String(b.domain || '').trim().toLowerCase();
+          const ba = String(b.appellation || '').trim().toLowerCase();
+          const sameDom = dom && bd && (bd.includes(dom) || dom.includes(bd));
+          const sameAppV = app && ba && ba === app && fmtV(b) === vStr;
+          return sameDom || sameAppV;
+        };
+        return {
+          inStock: state.bottles.filter(matchFn),
+          inTasted: state.tasted.filter(matchFn)
+        };
+      }
+
+      function computePriceAssessment(shelfPrice, observedPrice, currentVal, maxRec) {
+        if (shelfPrice == null || !(shelfPrice > 0)) return null;
+        const ref = observedPrice || currentVal || maxRec || 0;
+        const limit = maxRec || (ref ? Math.round(ref * 1.12) : 0);
+        if (!ref && !limit) return null;
+        const diff = ref ? +(ref - shelfPrice).toFixed(1) : 0;
+        const diffPct = ref ? Math.round(((ref - shelfPrice) / ref) * 100) : 0;
+        if (ref && shelfPrice <= ref * 0.88) return { code: 'great', pill: 'pill-ok', label: 'Excellente affaire (' + diffPct + '% sous la moyenne)', diff };
+        if (limit && shelfPrice <= limit) return { code: 'fair', pill: 'pill-info', label: 'Prix correct (≤ max conseillé)', diff };
+        if (limit && shelfPrice <= limit * 1.18) return { code: 'high', pill: 'pill-warn', label: 'Un peu cher vs cote constatée', diff };
+        return { code: 'overpriced', pill: 'pill-danger', label: 'Trop cher (' + Math.abs(diffPct) + '% au-dessus du marché)', diff };
+      }
+
+      function renderBuyAdvice() {
+        const body = document.getElementById('buy-advice-body');
+        if (!lastBuyScan || !lastBuyScan.info) return;
+        const { info, thumb, shelfPrice, model, grounded } = lastBuyScan;
+        const t = getType(info.type);
+        const obs = num(info.observedPrice);
+        const val = num(info.currentValuation) || obs;
+        const maxRec = num(info.maxRecommendedPrice) || (obs ? Math.round(obs * 1.05) : val);
+        const priceAssess = computePriceAssessment(shelfPrice, obs, val, maxRec);
+
+        let vCode = normalizeVerdictCode(info.verdict);
+        let mainReason = String(info.mainReason || '').trim();
+        let vLabel = String(info.verdictLabel || '').trim();
+
+        /* Ajustement dynamique si l'utilisateur a modifié le prix en rayon après coup */
+        if (lastBuyScan.priceRecalculated && priceAssess) {
+          if (priceAssess.code === 'overpriced' && vCode === 'ACHETER') {
+            vCode = 'NE_PAS_ACHETER';
+            vLabel = 'Ne pas acheter à ce prix';
+            mainReason = 'Le prix saisi (' + fmtEur(shelfPrice) + ') dépasse nettement le prix maximum conseillé (' + fmtEur(maxRec) + '). ' + mainReason;
+          } else if (priceAssess.code === 'high' && vCode === 'ACHETER') {
+            vCode = 'A_REFLECHIR';
+            vLabel = 'À réfléchir (prix élevé)';
+            mainReason = 'Vin intéressant, mais à ' + fmtEur(shelfPrice) + ' il est légèrement au-dessus du prix conseillé (' + fmtEur(maxRec) + '). ' + mainReason;
+          } else if (priceAssess.code === 'great' && vCode === 'A_REFLECHIR') {
+            vCode = 'ACHETER';
+            vLabel = 'Acheter (très bon prix)';
+            mainReason = 'À ' + fmtEur(shelfPrice) + ', le rapport qualité/prix devient très attractif par rapport à la moyenne constatée (' + fmtEur(obs || val) + '). ' + mainReason;
+          }
+        }
+
+        const vMeta = {
+          ACHETER: { cls: 'verdict-buy', ico: '✅', title: vLabel || 'ACHETER', color: '#4ade80' },
+          A_REFLECHIR: { cls: 'verdict-maybe', ico: '⚖️', title: vLabel || 'À RÉFLÉCHIR', color: '#fbbf24' },
+          NE_PAS_ACHETER: { cls: 'verdict-avoid', ico: '❌', title: vLabel || 'NE PAS ACHETER', color: '#f87171' }
+        }[vCode];
+
+        const score = Math.max(1, Math.min(10, Math.round(Number(info.verdictScore) || (vCode === 'ACHETER' ? 8 : (vCode === 'A_REFLECHIR' ? 5 : 3)))));
+        const pros = Array.isArray(info.pros) ? info.pros.filter(Boolean) : [];
+        const cons = Array.isArray(info.cons) ? info.cons.filter(Boolean) : [];
+        const matches = checkCellarMatches(info);
+        const free = Math.max(0, 48 - state.bottles.length);
+        const freeZones = getFreeSlotsByZone();
+        const isFresh = FRESH_TYPES.includes(info.type);
+        const vqLvl = !isNV(info.vintage) ? inferVintageQuality(info) : null;
+        const vqObj = vqLvl ? VINTAGE_LEVELS[vqLvl - 1] : null;
+        const vivQ = ((info.domain || '') + ' ' + (info.appellation || '') + (isNV(info.vintage) ? '' : ' ' + info.vintage)).trim();
+        const vivUrl = 'https://www.vivino.com/search/wines?q=' + encodeURIComponent(vivQ);
+
+        body.innerHTML =
+          '<div class="verdict-banner ' + vMeta.cls + '">' +
+          '<div class="row-between"><div class="verdict-title" style="color:' + vMeta.color + ';">' + vMeta.ico + ' ' + esc(vMeta.title) + '</div>' +
+          '<span class="verdict-score" style="color:' + vMeta.color + ';">' + score + ' / 10</span></div>' +
+          (mainReason ? '<div class="verdict-reason">' + esc(mainReason) + '</div>' : '') +
+          '<div class="muted" style="font-size:10px;margin-top:6px;">Analysé par ' + esc(model) + (grounded ? ' · Web' : '') + '</div>' +
+          '</div>' +
+
+          '<div class="row" style="align-items:flex-start;margin-bottom:10px;">' +
+          '<div style="width:84px;flex-shrink:0;">' +
+          '<div class="photo-frame" style="cursor:default;"><div class="photo-frame-in">' +
+          (thumb ? '<img src="' + thumb + '" alt="" />' : bottleSVG({ type: info.type, country: info.country, vintage: info.vintage, isNV: isNV(info.vintage) })) +
+          '<div class="photo-cart"><span>' + esc(fmtV(info.vintage)) + '</span><span>' + esc(shortCode(info)) + '</span></div>' +
+          '</div></div></div>' +
+          '<div style="flex:1;min-width:150px;">' +
+          '<div style="font-size:14.5px;font-weight:900;color:var(--gold-l);">' + esc(info.domain || 'Vin identifié') + '</div>' +
+          '<div style="font-size:12px;font-weight:700;margin:2px 0;">' + esc(info.appellation || '') + ' · ' + esc(fmtV(info.vintage)) + '</div>' +
+          '<div class="muted" style="font-size:11px;margin-bottom:5px;">🌍 ' + esc(info.country || 'France') + (info.region ? ' · ' + esc(info.region) : '') + (info.grapes ? ' · 🍇 ' + esc(info.grapes) : '') + '</div>' +
+          '<div class="row" style="gap:4px;margin-bottom:4px;">' +
+          '<span class="pill" style="background:' + t.color + ';color:' + t.text + ';">' + t.icon + ' ' + t.label + '</span>' +
+          (info.consumerRating ? '<span class="pill pill-warn">⭐ ' + Number(info.consumerRating).toFixed(1) + '/5</span>' : '') +
+          (vqObj ? '<span class="pill pill-ok">' + vqObj.icon + ' Millésime ' + esc(vqObj.label) + '</span>' : '') +
+          '<a class="btn btn-sm btn-vivino" href="' + vivUrl + '" target="_blank" rel="noopener noreferrer" style="padding:2px 7px;font-size:10px;">🍷 Vivino</a>' +
+          '</div>' +
+          (info.drinkFrom && info.drinkTo ? '<div class="muted" style="font-size:11px;">Garde : ' + esc(info.drinkFrom) + '–' + esc(info.drinkTo) + (info.peakYear ? ' (Apogée ' + esc(info.peakYear) + ')' : '') + '</div>' : '') +
+          '</div></div>' +
+
+          '<div class="price-box">' +
+          '<div class="row-between" style="margin-bottom:5px;"><strong style="font-size:12px;color:var(--gold-l);">💶 Analyse du prix</strong>' +
+          (priceAssess ? '<span class="pill ' + priceAssess.pill + '">' + esc(priceAssess.label) + '</span>' : (info.priceVerdict ? '<span class="pill pill-info">' + esc(info.priceVerdict) + '</span>' : '')) +
+          '</div>' +
+          '<div class="price-cols">' +
+          '<div class="price-cell"><div class="price-cell-lbl">En rayon</div><div class="price-cell-val">' + (shelfPrice != null && shelfPrice > 0 ? fmtEur(shelfPrice) : '—') + '</div></div>' +
+          '<div class="price-cell"><div class="price-cell-lbl">Constaté / Cote</div><div class="price-cell-val">' + (obs || val ? fmtEur(obs || val) : '—') + '</div></div>' +
+          '<div class="price-cell"><div class="price-cell-lbl">Max conseillé</div><div class="price-cell-val" style="color:#4ade80;">' + (maxRec ? fmtEur(maxRec) : '—') + '</div></div>' +
+          '</div>' +
+          '<div class="row" style="gap:6px;flex-wrap:nowrap;margin-top:6px;">' +
+          '<input type="number" id="buy-recalc-price" class="input" min="0" step="0.1" value="' + (shelfPrice != null && shelfPrice > 0 ? esc(shelfPrice) : '') + '" placeholder="Tester un prix en rayon (€)..." style="flex:1;padding:6px 8px;font-size:12px;" />' +
+          '<button type="button" class="btn btn-sm btn-gold" data-act="buy-recalc" style="white-space:nowrap;">⚖️ Recalculer</button>' +
+          '</div></div>' +
+
+          '<div class="pc-grid">' +
+          (pros.length ? '<div class="pc-box pros"><div class="pc-head" style="color:#4ade80;">👍 Pourquoi l\'acheter</div><ul class="pc-ul">' + pros.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul></div>' : '') +
+          (cons.length ? '<div class="pc-box cons"><div class="pc-head" style="color:#f87171;">⚠️ Points de vigilance / Pourquoi éviter</div><ul class="pc-ul">' + cons.map(c => '<li>' + esc(c) + '</li>').join('') + '</ul></div>' : '') +
+          '</div>' +
+
+          '<div class="card" style="padding:9px 10px;margin-bottom:10px;background:#101218;">' +
+          '<div style="font-size:12px;font-weight:800;color:var(--gold-l);margin-bottom:5px;">🏠 Intérêt pour vos 2 caves</div>' +
+          '<div class="row" style="gap:5px;margin-bottom:5px;">' +
+          (matches.inStock.length
+            ? '<span class="pill pill-warn">📦 Déjà en cave (' + matches.inStock.length + ' btl : ' + esc(matches.inStock.map(x => x.slot).slice(0, 3).join(', ')) + ')</span>'
+            : '<span class="pill pill-ok">✨ Nouveauté pour votre stock</span>') +
+          (matches.inTasted.length
+            ? '<span class="pill pill-tasted">🥂 Déjà dégusté' + (matches.inTasted[0].tastingRating != null ? ' (Ma note : ' + Number(matches.inTasted[0].tastingRating).toFixed(1) + '/5)' : '') + '</span>'
+            : '') +
+          '<span class="pill ' + (free > 0 ? 'pill-info' : 'pill-danger') + '">📍 ' + free + ' place(s) libre(s)' + (isFresh ? ' · Zone 5 : ' + freeZones.z5.length + ' libre(s)' : '') + '</span>' +
+          '</div>' +
+          (info.cellarFit ? '<div class="muted" style="font-size:11.5px;">' + esc(info.cellarFit) + '</div>' : '') +
+          '</div>' +
+
+          '<div style="display:flex;flex-direction:column;gap:7px;">' +
+          '<button type="button" class="btn btn-gold" data-act="buy-add-to-cellar" style="width:100%;padding:11px;' + (free === 0 ? 'opacity:0.5;' : '') + '"' + (free === 0 ? ' disabled' : '') + '>✅ Je l\'achète · Ajouter à ma cave</button>' +
+          '<div class="row">' +
+          '<button type="button" class="btn btn-wine" data-act="buy-rescan" style="flex:1;">🔄 Scanner un autre vin</button>' +
+          '<button type="button" class="btn" data-act="close-buy-advice">Fermer</button>' +
+          '</div></div>';
+      }
+
+      async function handleBuyAdviceFile(file) {
+        if (!file) return;
+        const priceIn = document.getElementById('scan-shelf-price');
+        const rawP = priceIn ? priceIn.value.trim() : '';
+        const shelfPrice = rawP !== '' && isFinite(Number(rawP)) && Number(rawP) >= 0 ? Number(rawP) : null;
+
+        document.getElementById('m-scan').classList.remove('open');
+        const modal = document.getElementById('m-buy-advice');
+        const body = document.getElementById('buy-advice-body');
+        modal.classList.add('open');
+        body.innerHTML = '<div class="alert-box">📸 Traitement photo 3/4 HD (1080×1440)...</div>';
+
+        try {
+          const imgRes = await processImg(file);
+          body.innerHTML =
+            '<div class="row" style="align-items:center;margin-bottom:10px;">' +
+            '<div style="width:68px;flex-shrink:0;"><div class="photo-frame" style="cursor:default;"><div class="photo-frame-in"><img src="' + imgRes.thumb + '" alt="" /></div></div></div>' +
+            '<div style="flex:1;"><div class="alert-box" style="margin:0;">✨ Le Sommelier IA analyse l\'étiquette, la qualité du millésime, le prix et vos 2 caves...</div></div></div>';
+
+          const b64 = imgRes.ai.split(',')[1];
+          const free = Math.max(0, 48 - state.bottles.length);
+          const freeZones = getFreeSlotsByZone();
+          const typeCounts = { rouge: 0, blanc: 0, rose: 0, mousseux: 0, champagne: 0 };
+          state.bottles.forEach(x => { typeCounts[x.type] = (typeCounts[x.type] || 0) + 1; });
+          const cellarSummary = 'Stock actuel : ' + state.bottles.length + '/48 btl (' + free + ' libres, dont ' + freeZones.z5.length + ' en Zone 5 fraîche pour blancs/rosés/effervescents). Répartition : ' +
+            typeCounts.rouge + ' rouge, ' + typeCounts.blanc + ' blanc, ' + typeCounts.rose + ' rosé, ' + typeCounts.mousseux + ' mousseux, ' + typeCounts.champagne + ' champagne.';
+
+          const buySchema = '{"domain":"Nom du château/domaine","type":"rouge|blanc|rose|mousseux|champagne","vintage":"2020 ou NM","country":"France|Italie|...","continentZone":"france|europe|monde","region":"Région viticole","appellation":"Appellation précise","subRegion":"Sous-région ou Rive","terroir":"Type de sol","grapes":"Cépage 1, Cépage 2","lat":45.2,"lng":-0.75,"drinkFrom":2025,"peakYear":2029,"drinkTo":2034,"serveTemp":"16-18°C","decantMin":45,"abv":13.5,"observedPrice":24,"currentValuation":26,"internalScore":90,"consumerRating":4.1,"consumerSummary":"Résumé court","notes":"Accords mets-vins","vintageQuality":4,"detectedShelfPrice":null,"verdict":"ACHETER|A_REFLECHIR|NE_PAS_ACHETER","verdictLabel":"Acheter · Excellente affaire","verdictScore":8,"mainReason":"Raison principale claire en 1-2 phrases expliquant pourquoi acheter ou ne pas acheter","pros":["Point fort 1","Point fort 2"],"cons":["Point de vigilance 1"],"maxRecommendedPrice":25,"priceVerdict":"Très bon prix|Prix correct|Trop cher","cellarFit":"Intérêt concret pour la cave actuelle"}';
+
+          const prompt =
+            'Tu es un sommelier-conseil indépendant et franc qui aide un acheteur devant le rayon vin. Année actuelle : ' + YEAR + '.\n' +
+            (shelfPrice != null ? 'Prix vu en rayon par l\'acheteur : ' + shelfPrice + ' €.\n' : 'L\'acheteur n\'a pas saisi de prix (si une étiquette de prix apparaît sur la photo, renseigne-la dans detectedShelfPrice en euros).\n') +
+            cellarSummary + '\n' +
+            'Analyse cette étiquette de vin (France, Europe ou Monde) et donne un VERDICT clair et honnête : ACHETER, A_REFLECHIR ou NE_PAS_ACHETER, avec les raisons précises (qualité du producteur/cuvée, qualité du millésime, rapport qualité/prix, potentiel de garde, intérêt pour sa cave). Sois direct et utile.\n' +
+            'Réponds UNIQUEMENT en JSON valide respectant exactement ce schéma : ' + buySchema;
+
+          const out = await callGemini([{ text: prompt }, { inline_data: { mime_type: 'image/jpeg', data: b64 } }], false);
+          const info = parseJsonObj(out.text);
+          const finalShelfPrice = shelfPrice != null ? shelfPrice : (info.detectedShelfPrice != null && Number(info.detectedShelfPrice) > 0 ? Number(info.detectedShelfPrice) : null);
+
+          lastBuyScan = {
+            info,
+            thumb: imgRes.thumb,
+            hd: imgRes.hd,
+            ai: imgRes.ai,
+            shelfPrice: finalShelfPrice,
+            model: out.model,
+            grounded: Boolean(out.grounded),
+            priceRecalculated: false
+          };
+          renderBuyAdvice();
+        } catch (err) {
+          body.innerHTML =
+            '<div class="alert-box">❌ Analyse impossible : ' + esc(err.message) + '</div>' +
+            '<div class="row"><button type="button" class="btn btn-gold" data-act="buy-rescan" style="flex:1;">🔄 Réessayer</button><button type="button" class="btn" data-act="close-buy-advice">Fermer</button></div>';
+        }
+      }
+
+      function recalcBuyPrice() {
+        if (!lastBuyScan) return;
+        const inp = document.getElementById('buy-recalc-price');
+        const raw = inp ? inp.value.trim() : '';
+        lastBuyScan.shelfPrice = raw !== '' && isFinite(Number(raw)) && Number(raw) >= 0 ? Number(raw) : null;
+        lastBuyScan.priceRecalculated = true;
+        renderBuyAdvice();
+        toast(lastBuyScan.shelfPrice != null ? '⚖️ Verdict recalculé pour ' + fmtEur(lastBuyScan.shelfPrice) : '⚖️ Prix en rayon effacé');
+      }
+
+      function transferBuyScanToForm() {
+        if (!lastBuyScan || !lastBuyScan.info) return;
+        const { info, thumb, hd, ai, shelfPrice, model, grounded } = lastBuyScan;
+        document.getElementById('m-buy-advice').classList.remove('open');
+        openForm(null, null, null);
+        fThumb = thumb; fHD = hd; fAI = ai;
+        applyAIFieldsToForm(info, model, grounded);
+        if (shelfPrice != null && shelfPrice > 0) {
+          document.getElementById('f-buy').value = shelfPrice;
+          updateFormLivePrices();
+        }
+        toast('📥 Bouteille pré-remplie — vérifiez et enregistrez');
+      }
+
       /* FORMULAIRE */
       function setFormNV(val) {
         const inp = document.getElementById('f-vintage'), btn = document.getElementById('btn-nm');
@@ -3757,6 +4067,7 @@
       /* GLOBAL CLICK DELEGATION */
       document.addEventListener('click', async e => {
         if (e.target.dataset.bg === 'aging') return document.getElementById('m-aging').classList.remove('open');
+        if (e.target.dataset.bg === 'buy-advice') return document.getElementById('m-buy-advice').classList.remove('open');
         if (e.target.dataset.bg === 'modal') return closeModals();
         if (e.target.dataset.bg === 'lightbox') return document.getElementById('lightbox').classList.remove('open');
         const el = e.target.closest('[data-act]'); if (!el) return;
@@ -3778,9 +4089,16 @@
         }
         else if (act === 'temp-up') { state.temp = Math.min(18, state.temp + 1); saveState(); renderCave(); }
         else if (act === 'temp-down') { state.temp = Math.max(12, state.temp - 1); saveState(); renderCave(); }
-        else if (act === 'open-scan') document.getElementById('m-scan').classList.add('open');
-        else if (act === 'scan-cam') document.getElementById('inScanCam').click();
-        else if (act === 'scan-gal') document.getElementById('inScanGal').click();
+        else if (act === 'open-scan') { setScanMode(scanMode); document.getElementById('m-scan').classList.add('open'); }
+        else if (act === 'set-scan-mode') setScanMode(val);
+        else if (act === 'scan-cam') { pendingScanPurpose = 'add'; document.getElementById('inScanCam').click(); }
+        else if (act === 'scan-gal') { pendingScanPurpose = 'add'; document.getElementById('inScanGal').click(); }
+        else if (act === 'buy-scan-cam') { pendingScanPurpose = 'buy'; document.getElementById('inScanCam').click(); }
+        else if (act === 'buy-scan-gal') { pendingScanPurpose = 'buy'; document.getElementById('inScanGal').click(); }
+        else if (act === 'close-buy-advice') document.getElementById('m-buy-advice').classList.remove('open');
+        else if (act === 'buy-recalc') recalcBuyPrice();
+        else if (act === 'buy-add-to-cellar') transferBuyScanToForm();
+        else if (act === 'buy-rescan') { document.getElementById('m-buy-advice').classList.remove('open'); setScanMode('buy'); document.getElementById('m-scan').classList.add('open'); }
         else if (act === 'photo-only') document.getElementById('inPhotoOnly').click();
         else if (act === 'open-add') { closeModals(); openForm(null, null, null); }
         else if (act === 'add-slot') openForm(null, el.dataset.slot, el.dataset.cave);
@@ -3995,8 +4313,8 @@
         ['f-type', 'f-vintage'].forEach(id => document.getElementById(id).addEventListener('change', updateFormPreview));
         ['f-buy', 'f-obs', 'f-val'].forEach(id => document.getElementById(id).addEventListener('input', updateFormLivePrices));
 
-        document.getElementById('inScanCam').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) handleImageFile(f, true); });
-        document.getElementById('inScanGal').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) handleImageFile(f, true); });
+        document.getElementById('inScanCam').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; const mode = pendingScanPurpose; pendingScanPurpose = 'add'; if (f) { if (mode === 'buy') handleBuyAdviceFile(f); else handleImageFile(f, true); } });
+        document.getElementById('inScanGal').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; const mode = pendingScanPurpose; pendingScanPurpose = 'add'; if (f) { if (mode === 'buy') handleBuyAdviceFile(f); else handleImageFile(f, true); } });
         document.getElementById('inPhotoOnly').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) handleImageFile(f, false); });
         document.getElementById('inImportJson').addEventListener('change', e => {
           const f = e.target.files[0]; e.target.value = ''; if (!f) return;
