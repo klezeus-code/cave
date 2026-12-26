@@ -171,6 +171,36 @@
       font-size: 10px; font-weight: 800; padding: 4px 9px; border-radius: 6px; text-transform: uppercase;
     }
 
+    /* Encadrés Température de pièce (2 capteurs Philips Hue) */
+    .room-temp-card {
+      background: linear-gradient(135deg, rgba(16, 18, 26, 0.96), rgba(24, 27, 37, 0.92));
+      border: 1px solid var(--border); border-radius: 11px; padding: 8px 10px; margin-bottom: 9px;
+      transition: border-color 0.2s;
+    }
+    .room-temp-card.rt-ok { border-color: rgba(34, 197, 94, 0.45); }
+    .room-temp-card.rt-warn { border-color: rgba(245, 158, 11, 0.55); }
+    .room-temp-card.rt-danger { border-color: rgba(239, 68, 68, 0.6); background: linear-gradient(135deg, rgba(127, 29, 29, 0.22), rgba(20, 16, 18, 0.96)); }
+    .room-temp-card.rt-cold { border-color: rgba(56, 189, 248, 0.5); }
+    .room-temp-main { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .room-temp-left { min-width: 0; flex: 1; }
+    .room-temp-title { font-size: 11.5px; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .room-temp-meta { font-size: 10px; color: var(--muted); margin-top: 2px; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .room-temp-right { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .room-temp-val {
+      font-family: "Courier New", monospace; font-size: 16.5px; font-weight: 900;
+      padding: 2px 8px; border-radius: 7px; background: #090b10; border: 1px solid #262b38;
+      letter-spacing: -0.3px;
+    }
+    .room-temp-quick {
+      display: none; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .room-temp-quick.open { display: block; }
+    .code-box {
+      background: #090b10; border: 1px solid var(--border); border-radius: 9px; padding: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; color: #cbd5e1;
+      white-space: pre-wrap; overflow-x: auto; max-height: 210px; margin: 7px 0;
+    }
+
     /* Essentiel B ECV35-CA1 */
     .ecv-chassis { background: var(--cellar-bg); border: 2px solid #262934; border-radius: 12px; overflow: hidden; }
     .ecv-panel {
@@ -734,6 +764,7 @@
           <span class="plaque">❄️ ESSENTIEL B ECV35-CA1 · CLIMATISÉE</span>
           <span class="muted" style="font-size:10px;font-weight:700;">36 emplacements</span>
         </div>
+        <div id="room-temp-ecv"></div>
         <div class="ecv-chassis">
           <div class="ecv-panel">
             <span class="muted" style="font-size:11px;font-weight:700;">Température consigne</span>
@@ -753,6 +784,7 @@
           <span class="plaque">🪵 CASIER AMBIANT · ZONE TEMPÉRÉE</span>
           <span class="muted" style="font-size:10px;font-weight:700;" id="amb-badge">0 / 12</span>
         </div>
+        <div id="room-temp-amb"></div>
         <div class="oak-outer">
           <div class="oak-inner">
             <svg class="oak-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
@@ -1063,6 +1095,129 @@
           <button type="button" class="btn btn-danger" data-act="clear-api">🗑️ Effacer</button>
         </div>
         <div id="api-test-out" style="margin-top:8px;font-size:12px;"></div>
+      </div>
+
+      <div class="card card-gold" id="hue-cfg-card">
+        <div class="card-title">
+          <span>🌡️ Capteurs Philips Hue · 2 pièces</span>
+          <span id="hue-badge"></span>
+        </div>
+        <p class="muted" style="font-size:11.5px;margin:0 0 9px;">Affichez la température de chaque pièce au-dessus de la <strong>Cave climatisée</strong> et du <strong>Casier Ambiant</strong> (via relais Cloudflare/MacroDroid en 4G/Wi-Fi, Pont Hue local, ou saisie manuelle).</p>
+
+        <div class="form-grid" style="margin-bottom:8px;">
+          <div class="field" style="margin-bottom:0;">
+            <label for="hue-ecv-name">Nom pièce · Cave climatisée</label>
+            <input type="text" id="hue-ecv-name" class="input" placeholder="Ex : Cellier, Garage..." />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="hue-amb-name">Nom pièce · Casier ambiant</label>
+            <input type="text" id="hue-amb-name" class="input" placeholder="Ex : Salon, Buanderie..." />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="hue-mode-sel">Mode de lecture des 2 capteurs</label>
+          <select id="hue-mode-sel" class="select">
+            <option value="relay">☁️ URL Relais JSON (Cloudflare Worker / MacroDroid · Wi-Fi + 4G)</option>
+            <option value="local">🏠 Pont Philips Hue local (IP + Clé Hue · Wi-Fi maison)</option>
+            <option value="manual">✏️ Saisie manuelle uniquement</option>
+          </select>
+        </div>
+
+        <div id="hue-relay-wrap">
+          <div class="field" style="margin-bottom:6px;">
+            <label for="hue-relay-url">URL HTTPS du relais JSON (renvoyant <code>{"ecv":19.2,"amb":17.8}</code>)</label>
+            <input type="url" id="hue-relay-url" class="input" placeholder="https://hue-cave.votre-compte.workers.dev" />
+          </div>
+          <div class="row" style="margin-bottom:8px;gap:6px;">
+            <button type="button" class="btn btn-sm" data-act="toggle-worker-guide">📘 Code Worker Cloudflare (2 capteurs)</button>
+            <button type="button" class="btn btn-sm btn-wine" data-act="copy-worker-code">📋 Copier le Worker</button>
+          </div>
+          <div id="hue-worker-guide" style="display:none;margin-bottom:8px;">
+            <div class="muted" style="font-size:11px;margin-bottom:4px;">Créez un Worker Cloudflare gratuit + un espace KV nommé <code>CAVE_KV</code> (variable d'environnement optionnelle <code>PUSH_TOKEN</code>), puis envoyez vos 2 capteurs Hue depuis MacroDroid via <code>POST</code> :</div>
+            <pre class="code-box" id="hue-worker-code">export default {
+  async fetch(req, env) {
+    const cors = {
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type"
+    };
+    if (req.method === "OPTIONS") return new Response(null, { headers: cors });
+    const url = new URL(req.url);
+    if (req.method === "POST") {
+      if (env.PUSH_TOKEN &amp;&amp; url.searchParams.get("token") !== env.PUSH_TOKEN) {
+        return new Response("Unauthorized", { status: 401, headers: cors });
+      }
+      const prev = JSON.parse((await env.CAVE_KV.get("temps")) || "{}");
+      const body = await req.json();
+      const norm = v =&gt; {
+        const n = Number(v);
+        if (!isFinite(n)) return undefined;
+        return Math.abs(n) &gt; 100 ? +(n / 100).toFixed(1) : +n.toFixed(1);
+      };
+      const next = {
+        ecv: body.ecv !== undefined ? norm(body.ecv) : prev.ecv,
+        amb: body.amb !== undefined ? norm(body.amb) : prev.amb,
+        updatedAt: new Date().toISOString()
+      };
+      await env.CAVE_KV.put("temps", JSON.stringify(next));
+      return Response.json(next, { headers: cors });
+    }
+    const raw = (await env.CAVE_KV.get("temps")) || '{"ecv":null,"amb":null}';
+    return new Response(raw, {
+      headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "no-store" }
+    });
+  }
+};</pre>
+          </div>
+        </div>
+
+        <div id="hue-local-wrap" style="display:none;">
+          <div class="form-grid">
+            <div class="field">
+              <label for="hue-bridge-ip">IP du Pont Philips Hue</label>
+              <input type="text" id="hue-bridge-ip" class="input" placeholder="192.168.1.25" />
+            </div>
+            <div class="field">
+              <label for="hue-bridge-user">Clé API (Username Hue)</label>
+              <input type="password" id="hue-bridge-user" class="input" placeholder="Clé générée sur le Pont" />
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="hue-ecv-id">ID capteur · Cave climatisée</label>
+              <input type="text" id="hue-ecv-id" class="input" placeholder="Ex : 14" />
+            </div>
+            <div class="field">
+              <label for="hue-amb-id">ID capteur · Casier ambiant</label>
+              <input type="text" id="hue-amb-id" class="input" placeholder="Ex : 22" />
+            </div>
+          </div>
+          <div style="margin-bottom:8px;">
+            <button type="button" class="btn btn-sm btn-wine" data-act="discover-hue-sensors" style="width:100%;">🔍 Détecter mes capteurs de température Hue (Wi-Fi)</button>
+          </div>
+          <div id="hue-sensors-found" style="margin-bottom:8px;"></div>
+        </div>
+
+        <div id="hue-manual-wrap" style="display:none;">
+          <div class="form-grid">
+            <div class="field">
+              <label for="hue-ecv-manual">Temp. pièce · Cave climatisée (°C)</label>
+              <input type="number" id="hue-ecv-manual" class="input" step="0.1" min="-10" max="50" placeholder="19.5" />
+            </div>
+            <div class="field">
+              <label for="hue-amb-manual">Temp. pièce · Casier ambiant (°C)</label>
+              <input type="number" id="hue-amb-manual" class="input" step="0.1" min="-10" max="50" placeholder="17.8" />
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <button type="button" class="btn btn-gold" data-act="save-hue-cfg">💾 Enregistrer</button>
+          <button type="button" class="btn btn-ok" data-act="test-hue-cfg">🔄 Actualiser / Tester</button>
+          <button type="button" class="btn btn-danger" data-act="clear-hue-cfg">🗑️ Réinitialiser</button>
+        </div>
+        <div id="hue-test-out" style="margin-top:8px;font-size:12px;"></div>
       </div>
 
       <div class="card">
@@ -1380,6 +1535,7 @@
       const STORE_KEY = 'ma_cave_v7';
       const LEGACY_KEYS = ['ma_cave_v6', 'ma_cave_v5', 'ma_cave_v4', 'essentiel_b_ecv35_ca1_v3'];
       const API_KEY_K = 'ecv35_gemini_api_key';
+      const HUE_CFG_K = 'ma_cave_hue_sensors_v1';
       const ACTIVE_M_K = 'ecv35_active_gemini_model';
       const PREF_M_K = 'ecv35_preferred_gemini_model';
       const DEFAULT_GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'];
@@ -1638,6 +1794,15 @@
 
       /* App State */
       let state = { temp: 14, bottles: [], tasted: [] };
+      let hueCfg = {
+        mode: 'relay',
+        relayUrl: '',
+        bridgeIp: '',
+        bridgeUser: '',
+        ecv: { name: 'Pièce · Cave climatisée', sensorId: '', temp: null, updatedAt: null, source: '' },
+        amb: { name: 'Pièce · Casier ambiant', sensorId: '', temp: null, updatedAt: null, source: '' }
+      };
+      let hueRefreshing = false;
       let viewMode = 'essentiel_b';
       let stockView = 'active';
       let mapTab = 'france';
@@ -2018,6 +2183,267 @@
         return h;
       }
 
+      /* CAPTEURS DE TEMPÉRATURE PHILIPS HUE (2 PIÈCES) */
+      function loadHueCfg() {
+        const raw = safeStorage.get(HUE_CFG_K);
+        if (!raw) return;
+        try {
+          const p = JSON.parse(raw);
+          if (!p || typeof p !== 'object') return;
+          hueCfg.mode = ['relay', 'local', 'manual'].includes(p.mode) ? p.mode : 'relay';
+          hueCfg.relayUrl = String(p.relayUrl || '');
+          hueCfg.bridgeIp = String(p.bridgeIp || '');
+          hueCfg.bridgeUser = String(p.bridgeUser || '');
+          const loadOne = (src, defName) => ({
+            name: String((src && src.name) || defName),
+            sensorId: String((src && src.sensorId) || ''),
+            temp: src && src.temp != null && isFinite(Number(src.temp)) ? +Number(src.temp).toFixed(1) : null,
+            updatedAt: src && src.updatedAt ? String(src.updatedAt) : null,
+            source: String((src && src.source) || '')
+          });
+          hueCfg.ecv = loadOne(p.ecv, 'Pièce · Cave climatisée');
+          hueCfg.amb = loadOne(p.amb, 'Pièce · Casier ambiant');
+        } catch (e) {}
+      }
+
+      function saveHueCfg() {
+        try { safeStorage.set(HUE_CFG_K, JSON.stringify(hueCfg)); } catch (e) {}
+      }
+
+      function parseTempVal(v) {
+        if (v == null || v === '') return null;
+        const n = Number(String(v).replace(',', '.').replace(/[^0-9.-]/g, ''));
+        if (!isFinite(n)) return null;
+        /* Convertit automatiquement les centièmes de degrés bruts Philips Hue (ex: 1940 -> 19.4) */
+        const c = Math.abs(n) > 100 ? n / 100 : n;
+        if (c < -20 || c > 70) return null;
+        return +c.toFixed(1);
+      }
+
+      function fmtTempC(v) {
+        if (v == null || !isFinite(Number(v))) return '--,- °C';
+        return Number(v).toFixed(1).replace('.', ',') + ' °C';
+      }
+
+      function fmtTempTime(iso) {
+        if (!iso) return '';
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return String(iso);
+        const now = new Date();
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        const sameDay = d.getDate() === now.getDate() && d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+        if (sameDay) return hh + 'h' + mm;
+        return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + ' ' + hh + 'h' + mm;
+      }
+
+      function evalRoomTempStatus(caveKey, temp) {
+        if (temp == null) return { cardCls: '', pill: 'pill-info', label: 'En attente de mesure', color: '#9ca3af' };
+        if (caveKey === 'ecv') {
+          if (temp < 12) return { cardCls: 'rt-cold', pill: 'pill-info', label: '❄️ Pièce fraîche', color: '#38bdf8' };
+          if (temp <= 25) return { cardCls: 'rt-ok', pill: 'pill-ok', label: '✅ Plage idéale', color: '#4ade80' };
+          if (temp <= 29) return { cardCls: 'rt-warn', pill: 'pill-warn', label: '⚠️ Pièce chaude', color: '#fbbf24' };
+          return { cardCls: 'rt-danger', pill: 'pill-danger', label: '🔥 Trop chaud (compresseur)', color: '#f87171' };
+        }
+        if (temp < 10) return { cardCls: 'rt-cold', pill: 'pill-info', label: '❄️ Trop froid', color: '#38bdf8' };
+        if (temp <= 18) return { cardCls: 'rt-ok', pill: 'pill-ok', label: '✅ Idéal garde', color: '#4ade80' };
+        if (temp <= 21) return { cardCls: 'rt-warn', pill: 'pill-warn', label: '⚠️ Tempéré (garde courte)', color: '#fbbf24' };
+        return { cardCls: 'rt-danger', pill: 'pill-danger', label: '🔥 Trop chaud pour le vin', color: '#f87171' };
+      }
+
+      function roomTempBoxHtml(caveKey) {
+        const sensor = hueCfg[caveKey];
+        const st = evalRoomTempStatus(caveKey, sensor.temp);
+        const isAuto = (hueCfg.mode === 'relay' && hueCfg.relayUrl.trim()) || (hueCfg.mode === 'local' && hueCfg.bridgeIp.trim() && hueCfg.bridgeUser.trim());
+        const tTime = fmtTempTime(sensor.updatedAt);
+        const metaTxt = sensor.temp != null
+          ? (sensor.source ? esc(sensor.source) : 'Capteur Hue') + (tTime ? ' · Relevé ' + esc(tTime) : '')
+          : (isAuto ? 'Prêt · Touchez 🔄 pour relever' : 'Capteur Philips Hue non connecté — touchez ✏️ ou ⚙️');
+        const inputId = caveKey === 'ecv' ? 'hue-ecv-quick-in' : 'hue-amb-quick-in';
+
+        return '<div class="room-temp-card ' + st.cardCls + '">' +
+          '<div class="room-temp-main">' +
+          '<div class="room-temp-left">' +
+          '<div class="room-temp-title"><span>🌡️ ' + esc(sensor.name || (caveKey === 'ecv' ? 'Pièce · Cave climatisée' : 'Pièce · Casier ambiant')) + '</span><span class="pill ' + st.pill + '">' + st.label + '</span></div>' +
+          '<div class="room-temp-meta"><span>' + metaTxt + '</span></div>' +
+          '</div>' +
+          '<div class="room-temp-right">' +
+          '<span class="room-temp-val" style="color:' + st.color + ';">' + esc(fmtTempC(sensor.temp)) + '</span>' +
+          (isAuto ? '<button type="button" class="btn btn-sm" data-act="refresh-room-temps" title="Actualiser les 2 capteurs Hue" style="padding:5px 7px;">' + (hueRefreshing ? '⏳' : '🔄') + '</button>' : '') +
+          '<button type="button" class="btn btn-sm" data-act="toggle-room-edit" data-val="' + caveKey + '" title="Saisir manuellement ou configurer Hue" style="padding:5px 7px;">✏️</button>' +
+          '</div></div>' +
+          '<div class="room-temp-quick" id="rt-quick-' + caveKey + '">' +
+          '<div class="row" style="gap:6px;flex-wrap:nowrap;">' +
+          '<input type="number" id="' + inputId + '" class="input" step="0.1" min="-10" max="50" value="' + (sensor.temp != null ? esc(sensor.temp) : '') + '" placeholder="Température pièce (°C)..." style="flex:1;padding:6px 8px;font-size:12px;" />' +
+          '<button type="button" class="btn btn-sm btn-gold" data-act="save-room-quick" data-val="' + caveKey + '">💾 OK</button>' +
+          '<button type="button" class="btn btn-sm btn-wine" data-act="goto-hue-cfg" title="Configurer les capteurs Philips Hue">⚙️ Hue</button>' +
+          '</div></div></div>';
+      }
+
+      function renderRoomTemps() {
+        const elEcv = document.getElementById('room-temp-ecv');
+        const elAmb = document.getElementById('room-temp-amb');
+        if (elEcv) elEcv.innerHTML = roomTempBoxHtml('ecv');
+        if (elAmb) elAmb.innerHTML = roomTempBoxHtml('amb');
+      }
+
+      function buildBridgeBaseUrl(ip) {
+        const clean = String(ip || '').trim().replace(/\/+$/, '');
+        if (!clean) return '';
+        return /^https?:\/\//i.test(clean) ? clean : ('http://' + clean);
+      }
+
+      function syncHueModeFields() {
+        const mode = document.getElementById('hue-mode-sel').value;
+        document.getElementById('hue-relay-wrap').style.display = mode === 'relay' ? 'block' : 'none';
+        document.getElementById('hue-local-wrap').style.display = mode === 'local' ? 'block' : 'none';
+        document.getElementById('hue-manual-wrap').style.display = mode === 'manual' ? 'block' : 'none';
+      }
+
+      function readHueFormIntoCfg() {
+        hueCfg.mode = document.getElementById('hue-mode-sel').value || 'relay';
+        hueCfg.ecv.name = document.getElementById('hue-ecv-name').value.trim() || 'Pièce · Cave climatisée';
+        hueCfg.amb.name = document.getElementById('hue-amb-name').value.trim() || 'Pièce · Casier ambiant';
+        hueCfg.relayUrl = document.getElementById('hue-relay-url').value.trim();
+        hueCfg.bridgeIp = document.getElementById('hue-bridge-ip').value.trim();
+        hueCfg.bridgeUser = document.getElementById('hue-bridge-user').value.trim();
+        hueCfg.ecv.sensorId = document.getElementById('hue-ecv-id').value.trim();
+        hueCfg.amb.sensorId = document.getElementById('hue-amb-id').value.trim();
+        if (hueCfg.mode === 'manual') {
+          const eV = parseTempVal(document.getElementById('hue-ecv-manual').value);
+          const aV = parseTempVal(document.getElementById('hue-amb-manual').value);
+          const now = new Date().toISOString();
+          if (eV != null) { hueCfg.ecv.temp = eV; hueCfg.ecv.updatedAt = now; hueCfg.ecv.source = 'Manuel'; }
+          if (aV != null) { hueCfg.amb.temp = aV; hueCfg.amb.updatedAt = now; hueCfg.amb.source = 'Manuel'; }
+        }
+        saveHueCfg();
+      }
+
+      async function refreshRoomTemps(silent) {
+        const out = document.getElementById('hue-test-out');
+        if (hueCfg.mode === 'manual') {
+          if (!silent) toast('ℹ️ Mode manuel actif — saisissez les températures directement');
+          renderRoomTemps();
+          return;
+        }
+        if (hueCfg.mode === 'relay') {
+          if (!hueCfg.relayUrl) {
+            if (!silent) toast('⚠️ Renseignez l\'URL du relais JSON dans ⚙️ Données');
+            return;
+          }
+        } else if (hueCfg.mode === 'local') {
+          if (!hueCfg.bridgeIp || !hueCfg.bridgeUser) {
+            if (!silent) toast('⚠️ Renseignez l\'IP et la clé du Pont Hue dans ⚙️ Données');
+            return;
+          }
+        }
+
+        hueRefreshing = true;
+        renderRoomTemps();
+        if (!silent && out) out.textContent = '⏳ Lecture des 2 capteurs Philips Hue...';
+
+        try {
+          let updatedCount = 0;
+          const nowIso = new Date().toISOString();
+
+          if (hueCfg.mode === 'relay') {
+            const res = await fetch(hueCfg.relayUrl, { cache: 'no-store' });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const data = await res.json();
+            const getSide = (keys) => {
+              for (const k of keys) {
+                if (data && data[k] !== undefined && data[k] !== null) {
+                  if (typeof data[k] === 'object') {
+                    const t = parseTempVal(data[k].temp != null ? data[k].temp : data[k].temperature);
+                    return { temp: t, updatedAt: data[k].updatedAt || data.updatedAt || nowIso };
+                  }
+                  return { temp: parseTempVal(data[k]), updatedAt: data.updatedAt || nowIso };
+                }
+              }
+              return null;
+            };
+            const eRes = getSide(['ecv', 'ecvTemp', 'clim', 'climatisee', 'essentiel_b']);
+            const aRes = getSide(['amb', 'ambTemp', 'ambiant', 'casier']);
+            if (eRes && eRes.temp != null) { hueCfg.ecv.temp = eRes.temp; hueCfg.ecv.updatedAt = eRes.updatedAt; hueCfg.ecv.source = 'Hue · Relais'; updatedCount++; }
+            if (aRes && aRes.temp != null) { hueCfg.amb.temp = aRes.temp; hueCfg.amb.updatedAt = aRes.updatedAt; hueCfg.amb.source = 'Hue · Relais'; updatedCount++; }
+            if (!updatedCount) throw new Error('Aucune clé ecv / amb valide dans le JSON reçu');
+          } else {
+            const base = buildBridgeBaseUrl(hueCfg.bridgeIp);
+            const res = await fetch(base + '/api/' + encodeURIComponent(hueCfg.bridgeUser) + '/sensors', { cache: 'no-store' });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const data = await res.json();
+            if (Array.isArray(data) && data[0] && data[0].error) throw new Error(data[0].error.description || 'Erreur Pont Hue');
+            const applyHueSensor = (slotObj) => {
+              if (!slotObj.sensorId || !data[slotObj.sensorId]) return false;
+              const s = data[slotObj.sensorId];
+              const t = parseTempVal(s && s.state ? s.state.temperature : null);
+              if (t == null) return false;
+              slotObj.temp = t;
+              slotObj.updatedAt = (s.state && s.state.lastupdated && s.state.lastupdated !== 'none') ? (s.state.lastupdated + 'Z') : nowIso;
+              slotObj.source = 'Philips Hue';
+              return true;
+            };
+            if (applyHueSensor(hueCfg.ecv)) updatedCount++;
+            if (applyHueSensor(hueCfg.amb)) updatedCount++;
+            if (!updatedCount) throw new Error('Capteurs introuvables — vérifiez leurs IDs avec « Détecter »');
+          }
+
+          saveHueCfg();
+          hueRefreshing = false;
+          renderRoomTemps();
+          renderSommelierMascot(false);
+          renderDonnees();
+          const summary = '✅ ' + hueCfg.ecv.name + ' : ' + fmtTempC(hueCfg.ecv.temp) + ' · ' + hueCfg.amb.name + ' : ' + fmtTempC(hueCfg.amb.temp);
+          if (!silent && out) out.innerHTML = '<span style="color:#4ade80;">' + esc(summary) + '</span>';
+          if (!silent) toast('🌡️ Températures actualisées');
+        } catch (err) {
+          hueRefreshing = false;
+          renderRoomTemps();
+          const isHttpsLocal = hueCfg.mode === 'local' && location.protocol === 'https:';
+          const hint = isHttpsLocal ? ' (Chrome bloque le HTTP local depuis HTTPS : utilisez le mode ☁️ URL Relais JSON)' : '';
+          if (!silent && out) out.innerHTML = '<span style="color:#f87171;">❌ ' + esc(err.message) + esc(hint) + '</span>';
+          if (!silent) toast('❌ Capteurs Hue : ' + err.message);
+        }
+      }
+
+      async function discoverHueSensors() {
+        readHueFormIntoCfg();
+        const box = document.getElementById('hue-sensors-found');
+        const out = document.getElementById('hue-test-out');
+        if (!hueCfg.bridgeIp || !hueCfg.bridgeUser) {
+          box.innerHTML = '<div class="alert-box">⚠️ Renseignez d\'abord l\'IP du Pont Hue et votre clé API Hue.</div>';
+          return;
+        }
+        box.innerHTML = '<div class="alert-box">🔍 Recherche des capteurs de température sur le Pont Hue...</div>';
+        try {
+          const base = buildBridgeBaseUrl(hueCfg.bridgeIp);
+          const res = await fetch(base + '/api/' + encodeURIComponent(hueCfg.bridgeUser) + '/sensors', { cache: 'no-store' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          if (Array.isArray(data) && data[0] && data[0].error) throw new Error(data[0].error.description || 'Accès refusé');
+          const found = Object.entries(data).filter(([, s]) => s && (s.type === 'ZLLTemperature' || (s.state && typeof s.state.temperature === 'number')));
+          if (!found.length) {
+            box.innerHTML = '<div class="alert-box">Aucun capteur de température détecté sur ce Pont Hue.</div>';
+            return;
+          }
+          box.innerHTML = '<div class="card" style="padding:8px;margin-bottom:0;background:#101218;">' +
+            '<div style="font-size:11px;font-weight:800;color:var(--gold-l);margin-bottom:6px;">✅ ' + found.length + ' capteur(s) détecté(s) — cliquez pour assigner :</div>' +
+            found.map(([sid, s]) => {
+              const t = parseTempVal(s.state && s.state.temperature);
+              return '<div class="row-between" style="padding:5px 0;border-bottom:1px solid var(--border);gap:6px;">' +
+                '<div style="font-size:11.5px;"><strong>#' + esc(sid) + '</strong> · ' + esc(s.name || 'Capteur') + ' <span style="color:var(--gold-l);font-weight:800;">(' + esc(fmtTempC(t)) + ')</span></div>' +
+                '<div class="row" style="gap:4px;">' +
+                '<button type="button" class="btn btn-sm btn-ok" data-act="pick-hue-sensor" data-id="ecv" data-val="' + esc(sid) + '">❄️ Clim.</button>' +
+                '<button type="button" class="btn btn-sm btn-warn" data-act="pick-hue-sensor" data-id="amb" data-val="' + esc(sid) + '">🪵 Amb.</button>' +
+                '</div></div>';
+            }).join('') + '</div>';
+          if (out) out.innerHTML = '';
+        } catch (err) {
+          const isHttps = location.protocol === 'https:';
+          box.innerHTML = '<div class="alert-box">❌ Détection impossible : ' + esc(err.message) + (isHttps ? ' — Depuis un site HTTPS, Chrome bloque les requêtes vers un Pont Hue local HTTP. Utilisez le mode ☁️ URL Relais JSON (MacroDroid + Cloudflare Worker).' : '') + '</div>';
+        }
+      }
+
       /* TAB 1: CAVES */
       function renderCave() {
         const ecv = state.bottles.filter(b => b.caveId === 'essentiel_b');
@@ -2037,6 +2463,7 @@
         document.getElementById('bar-both').style.width = bothPct + '%';
         document.getElementById('amb-badge').textContent = amb.length + ' / 12';
         document.getElementById('led-temp').textContent = state.temp + '°C';
+        renderRoomTemps();
 
         ['essentiel_b', 'ambiant', 'both'].forEach(m => document.getElementById('sw-' + m).classList.toggle('active', viewMode === m));
         document.getElementById('shrine-ecv').style.display = (viewMode === 'essentiel_b' || viewMode === 'both') ? 'block' : 'none';
@@ -2598,6 +3025,27 @@
         document.getElementById('btn-clr-ecv').textContent = confirmKey === 'clr:essentiel_b' ? '⚠️ Cliquer pour confirmer (Essentiel B)' : '❄️ Vider Essentiel B (' + ecvC + ' bout.)';
         document.getElementById('btn-clr-amb').textContent = confirmKey === 'clr:ambiant' ? '⚠️ Cliquer pour confirmer (Casier Ambiant)' : '🪵 Vider Casier Ambiant (' + ambC + ' bout.)';
         document.getElementById('btn-clr-all').textContent = confirmKey === 'clr:all' ? '⚠️ Cliquer pour confirmer (Les 2 caves)' : '⚠️ Vider les 2 caves (' + state.bottles.length + ' bout.)';
+
+        const modeSel = document.getElementById('hue-mode-sel');
+        if (modeSel) {
+          modeSel.value = hueCfg.mode;
+          document.getElementById('hue-ecv-name').value = hueCfg.ecv.name;
+          document.getElementById('hue-amb-name').value = hueCfg.amb.name;
+          document.getElementById('hue-relay-url').value = hueCfg.relayUrl;
+          document.getElementById('hue-bridge-ip').value = hueCfg.bridgeIp;
+          document.getElementById('hue-bridge-user').value = hueCfg.bridgeUser;
+          document.getElementById('hue-ecv-id').value = hueCfg.ecv.sensorId;
+          document.getElementById('hue-amb-id').value = hueCfg.amb.sensorId;
+          document.getElementById('hue-ecv-manual').value = hueCfg.ecv.temp != null ? hueCfg.ecv.temp : '';
+          document.getElementById('hue-amb-manual').value = hueCfg.amb.temp != null ? hueCfg.amb.temp : '';
+          syncHueModeFields();
+          const hb = document.getElementById('hue-badge');
+          const hasData = hueCfg.ecv.temp != null || hueCfg.amb.temp != null;
+          const isCfg = (hueCfg.mode === 'relay' && hueCfg.relayUrl) || (hueCfg.mode === 'local' && hueCfg.bridgeIp && hueCfg.bridgeUser) || (hueCfg.mode === 'manual' && hasData);
+          hb.innerHTML = isCfg
+            ? '<span class="pill pill-ok">✅ ' + (hueCfg.mode === 'relay' ? 'Relais actif' : (hueCfg.mode === 'local' ? 'Pont local' : 'Manuel')) + '</span>'
+            : '<span class="pill pill-warn">À configurer</span>';
+        }
       }
 
       function renderAll() {
@@ -2779,7 +3227,7 @@
           const freeTxt = 'Emplacements libres par zone : C1=' + (free.c1.slice(0, 3).join(',') || 'plein') + ' | C2=' + (free.c2.slice(0, 3).join(',') || 'plein') + ' | C3=' + (free.c3.slice(0, 3).join(',') || 'plein') + ' | C4=' + (free.c4.slice(0, 3).join(',') || 'plein') + ' | Z5(fraîche blancs/rosés/effervescents)=' + (free.z5.slice(0, 3).join(',') || 'plein') + ' | Ambiant=' + (free.ambiant.slice(0, 3).join(',') || 'plein');
           const prevTitles = tipHistory.slice(-4).map(t => t.title).join(' ; ');
           const prompt =
-            'Tu es un sommelier-conseil expert en gestion de cave (Essentiel B ECV35-CA1 climatisée à ' + state.temp + '°C + Casier Ambiant tempéré). Année actuelle : ' + YEAR + '.\n' +
+            'Tu es un sommelier-conseil expert en gestion de cave (Essentiel B ECV35-CA1 climatisée à ' + state.temp + '°C' + (hueCfg.ecv.temp != null ? ' dans une pièce à ' + hueCfg.ecv.temp + '°C' : '') + ' + Casier Ambiant' + (hueCfg.amb.temp != null ? ' dans une pièce à ' + hueCfg.amb.temp + '°C' : ' tempéré') + '). Année actuelle : ' + YEAR + '.\n' +
             'Thématique demandée : ' + themeObj.label + '.\n' +
             (prevTitles ? 'Évite de répéter ces conseils déjà donnés : ' + prevTitles + '.\n' : '') +
             freeTxt + '\nStock réel :\n' + inv + '\n\n' +
@@ -2891,10 +3339,26 @@
           });
         }
 
+        const ambCount = state.bottles.filter(b => b.caveId === 'ambiant').length;
+        if (hueCfg.amb.temp != null && hueCfg.amb.temp > 21 && ambCount > 0) {
+          quotes.push({
+            tag: '🔥 Alerte pièce',
+            text: 'Attention ! Il fait ' + fmtTempC(hueCfg.amb.temp) + ' dans « ' + hueCfg.amb.name + ' » où se trouve votre Casier Ambiant (' + ambCount + ' btl). Pensez à déplacer vos bouteilles de garde vers l\'Essentiel B !'
+          });
+        } else if (hueCfg.ecv.temp != null && hueCfg.ecv.temp > 29) {
+          quotes.push({
+            tag: '⚠️ Pièce chaude',
+            text: 'Il fait ' + fmtTempC(hueCfg.ecv.temp) + ' dans « ' + hueCfg.ecv.name + ' » : veillez à bien laisser respirer l\'arrière de votre Essentiel B !'
+          });
+        }
+
         const ecvTemp = state.temp;
+        const roomTxt = (hueCfg.ecv.temp != null || hueCfg.amb.temp != null)
+          ? ' Capteurs pièces : ' + (hueCfg.ecv.temp != null ? hueCfg.ecv.name + ' ' + fmtTempC(hueCfg.ecv.temp) : '—') + ' / ' + (hueCfg.amb.temp != null ? hueCfg.amb.name + ' ' + fmtTempC(hueCfg.amb.temp) : '—') + '.'
+          : '';
         quotes.push({
           tag: '🌡️ Consigne ' + ecvTemp + '°C',
-          text: 'Votre Essentiel B est réglée à ' + ecvTemp + '°C avec ' + total + ' bouteille' + (total > 1 ? 's' : '') + ' en stock (' + (48 - total) + ' place' + (48 - total > 1 ? 's' : '') + ' libre' + (48 - total > 1 ? 's' : '') + '). Pensez à sortir vos rouges 20 min avant de servir !'
+          text: 'Votre Essentiel B est réglée à ' + ecvTemp + '°C avec ' + total + ' bouteille' + (total > 1 ? 's' : '') + ' en stock (' + (48 - total) + ' place' + (48 - total > 1 ? 's' : '') + ' libre' + (48 - total > 1 ? 's' : '') + ').' + roomTxt + ' Pensez à sortir vos rouges 20 min avant de servir !'
         });
 
         const bestVal = state.bottles.slice().sort((a, b) => num(b.currentValuation) - num(a.currentValuation))[0];
@@ -2998,7 +3462,8 @@
         out.innerHTML = '<div class="alert-box">🤖 Le Sommelier analyse votre stock...</div>';
         try {
           const inv = state.bottles.map(b => '- ' + b.domain + ' | ' + b.appellation + ' | ' + b.country + ' (' + b.region + ') | ' + (b.terroir || '-') + ' | ' + (b.grapes || '-') + ' | ' + fmtV(b) + ' | ' + getType(b.type).label + ' | Acheté ' + b.purchasePrice + '€ / Cote ' + b.currentValuation + '€ | ' + b.slot).join('\n');
-          const res = await callGemini([{ text: 'Tu es sommelier expert international. Stock :\n' + inv + '\n\nQuestion : "' + q + '". Recommande avec précision (cave, emplacement, service, valorisation).' }], false);
+          const roomsCtx = (hueCfg.ecv.temp != null || hueCfg.amb.temp != null) ? ('Températures des pièces mesurées (Philips Hue) : ' + hueCfg.ecv.name + ' = ' + fmtTempC(hueCfg.ecv.temp) + ', ' + hueCfg.amb.name + ' = ' + fmtTempC(hueCfg.amb.temp) + '.\n') : '';
+          const res = await callGemini([{ text: 'Tu es sommelier expert international. ' + roomsCtx + 'Stock :\n' + inv + '\n\nQuestion : "' + q + '". Recommande avec précision (cave, emplacement, service, valorisation).' }], false);
           out.innerHTML = '<div class="card card-gold" style="white-space:pre-wrap;font-size:12.5px;">' + esc(res.text) + '</div>';
           setSommelierMood('cheers', 'Voici ma recommandation personnalisée en bas de page. Bonne dégustation !');
         } catch (err) { out.innerHTML = '<div class="alert-box">❌ ' + esc(err.message) + '</div>'; renderSommelierMascot(false); }
@@ -4526,6 +4991,67 @@
         }
         else if (act === 'temp-up') { state.temp = Math.min(18, state.temp + 1); saveState(); renderCave(); }
         else if (act === 'temp-down') { state.temp = Math.max(12, state.temp - 1); saveState(); renderCave(); }
+        else if (act === 'refresh-room-temps') await refreshRoomTemps(false);
+        else if (act === 'toggle-room-edit') {
+          const panel = document.getElementById('rt-quick-' + val);
+          if (panel) panel.classList.toggle('open');
+        }
+        else if (act === 'save-room-quick') {
+          const inp = document.getElementById(val === 'ecv' ? 'hue-ecv-quick-in' : 'hue-amb-quick-in');
+          const t = parseTempVal(inp ? inp.value : '');
+          if (t == null) { toast('⚠️ Saisissez une température valide (ex : 18.5)'); return; }
+          hueCfg[val].temp = t;
+          hueCfg[val].updatedAt = new Date().toISOString();
+          hueCfg[val].source = 'Manuel';
+          saveHueCfg(); renderRoomTemps(); renderDonnees(); renderSommelierMascot(false);
+          toast('🌡️ ' + hueCfg[val].name + ' : ' + fmtTempC(t));
+        }
+        else if (act === 'goto-hue-cfg') {
+          switchTab('donnees');
+          const c = document.getElementById('hue-cfg-card');
+          if (c) setTimeout(() => c.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+        }
+        else if (act === 'save-hue-cfg') {
+          readHueFormIntoCfg(); renderAll();
+          toast('💾 Configuration des 2 capteurs Hue enregistrée');
+        }
+        else if (act === 'test-hue-cfg') {
+          readHueFormIntoCfg();
+          await refreshRoomTemps(false);
+        }
+        else if (act === 'discover-hue-sensors') await discoverHueSensors();
+        else if (act === 'pick-hue-sensor') {
+          if (id === 'ecv') { document.getElementById('hue-ecv-id').value = val; hueCfg.ecv.sensorId = val; }
+          else if (id === 'amb') { document.getElementById('hue-amb-id').value = val; hueCfg.amb.sensorId = val; }
+          saveHueCfg();
+          toast('✅ Capteur #' + val + ' assigné (' + (id === 'ecv' ? 'Cave climatisée' : 'Casier ambiant') + ')');
+        }
+        else if (act === 'toggle-worker-guide') {
+          const g = document.getElementById('hue-worker-guide');
+          if (g) g.style.display = g.style.display === 'none' ? 'block' : 'none';
+        }
+        else if (act === 'copy-worker-code') {
+          const codeEl = document.getElementById('hue-worker-code');
+          if (codeEl && navigator.clipboard && navigator.clipboard.writeText) {
+            try { await navigator.clipboard.writeText(codeEl.textContent); toast('📋 Code du Worker Cloudflare copié'); }
+            catch (err) { toast('⚠️ Copie bloquée — ouvrez le guide pour sélectionner le code'); }
+          } else {
+            const g = document.getElementById('hue-worker-guide');
+            if (g) g.style.display = 'block';
+            toast('📘 Sélectionnez le code du Worker affiché ci-dessous');
+          }
+        }
+        else if (act === 'clear-hue-cfg') {
+          safeStorage.del(HUE_CFG_K);
+          hueCfg = {
+            mode: 'relay', relayUrl: '', bridgeIp: '', bridgeUser: '',
+            ecv: { name: 'Pièce · Cave climatisée', sensorId: '', temp: null, updatedAt: null, source: '' },
+            amb: { name: 'Pièce · Casier ambiant', sensorId: '', temp: null, updatedAt: null, source: '' }
+          };
+          const out = document.getElementById('hue-test-out'); if (out) out.innerHTML = '';
+          const box = document.getElementById('hue-sensors-found'); if (box) box.innerHTML = '';
+          renderAll(); toast('🗑️ Configuration Hue réinitialisée');
+        }
         else if (act === 'open-scan') { setScanMode(scanMode); document.getElementById('m-scan').classList.add('open'); }
         else if (act === 'set-scan-mode') setScanMode(val);
         else if (act === 'scan-cam') { pendingScanPurpose = 'add'; document.getElementById('inScanCam').click(); }
@@ -4682,7 +5208,7 @@
             "const CACHE = 'ma-cave-v7';",
             "self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html'])).then(() => self.skipWaiting())); });",
             "self.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });",
-            "self.addEventListener('fetch', e => { if (e.request.method !== 'GET' || e.request.url.includes('generativelanguage.googleapis.com')) return; e.respondWith(caches.match(e.request).then(r => r || fetch(e.request))); });"
+            "self.addEventListener('fetch', e => { if (e.request.method !== 'GET' || !e.request.url.startsWith(self.location.origin)) return; e.respondWith(caches.match(e.request).then(r => r || fetch(e.request))); });"
           ];
           downloadFile('sw.js', swLines.join('\n'), 'application/javascript'); toast('⬇️ sw.js téléchargé');
         }
@@ -4713,8 +5239,19 @@
         activeModel = safeStorage.get(ACTIVE_M_K) || null;
         prefModel = safeStorage.get(PREF_M_K) || 'auto';
         loadState();
+        loadHueCfg();
         populateDatalists('');
         renderAll();
+        const hueModeSel = document.getElementById('hue-mode-sel');
+        if (hueModeSel) hueModeSel.addEventListener('change', syncHueModeFields);
+        if ((hueCfg.mode === 'relay' && hueCfg.relayUrl) || (hueCfg.mode === 'local' && hueCfg.bridgeIp && hueCfg.bridgeUser)) {
+          refreshRoomTemps(true);
+        }
+        setInterval(() => {
+          if (document.visibilityState === 'visible' && ((hueCfg.mode === 'relay' && hueCfg.relayUrl) || (hueCfg.mode === 'local' && hueCfg.bridgeIp && hueCfg.bridgeUser))) {
+            refreshRoomTemps(true);
+          }
+        }, 300000);
 
         const bindFilter = (ids, key) => {
           ids.forEach(id => {
